@@ -56,22 +56,41 @@ window.CREAZ_CALL = (function () {
     if (box) box.remove();
   }
   async function catatBekasPanggilan(tkId, durasiDetik) {
-    if (!tkId) return;
+    const idTarget = tkId || ("tk_" + Date.now() + "_" + Math.floor(Math.random() * 999));
+    const teksLog = durasiDetik > 0
+      ? `📞 Panggilan suara selesai • Durasi ${formatDurasi(durasiDetik)}`
+      : `📵 Panggilan suara tidak terjawab`;
     try {
-      const r = await fetch(`${FB_URL}/feedback_tickets/${tkId}.json?t=${Date.now()}`, { cache: "no-store" });
+      const r = await fetch(`${FB_URL}/feedback_tickets/${idTarget}.json?t=${Date.now()}`, { cache: "no-store" });
       const tk = await r.json();
-      if (!tk || !tk.messages) return;
-      const msgs = Array.isArray(tk.messages) ? tk.messages : Object.values(tk.messages);
-      const teksLog = durasiDetik > 0
-        ? `📞 Panggilan suara selesai • Durasi ${formatDurasi(durasiDetik)}`
-        : `📵 Panggilan suara tidak terjawab`;
-      const baru = msgs.concat([{ sender: "call_log", text: teksLog, time: waktuSekarang() }]).slice(-30);
-      await fetch(`${FB_URL}/feedback_tickets/${tkId}.json`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: baru, updatedAt: Date.now() })
-      });
+      const d = new Date(), bln = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+      const chip = `${String(d.getDate()).padStart(2, "0")} ${bln[d.getMonth()]}`;
+      if (!tk || !tk.messages) {
+        const tiketBaru = {
+          id: idTarget, status: "open", ownerTyping: 0, dateChip: chip,
+          createdAt: waktuSekarang(), updatedAt: Date.now(),
+          messages: [
+            { sender: "store", label: "M.A.Y", text: "Halo Kak! 👋 Aku M.A.Y, asisten Keripik Crea'z.", time: waktuSekarang() },
+            { sender: "call_log", text: teksLog, time: waktuSekarang() }
+          ]
+        };
+        await fetch(`${FB_URL}/feedback_tickets/${idTarget}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(tiketBaru)
+        });
+      } else {
+        const msgs = Array.isArray(tk.messages) ? tk.messages : Object.values(tk.messages);
+        const baru = msgs.concat([{ sender: "call_log", text: teksLog, time: waktuSekarang() }]).slice(-30);
+        await fetch(`${FB_URL}/feedback_tickets/${idTarget}.json`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: baru, updatedAt: Date.now() })
+        });
+      }
+      try {
+        const arr = JSON.parse(localStorage.getItem("creaz_my_feedback_ids_v1") || "[]").filter(x => x !== idTarget);
+        arr.unshift(idTarget);
+        localStorage.setItem("creaz_my_feedback_ids_v1", JSON.stringify(arr.slice(0, 15)));
+      } catch (e) {}
       if (window.CREAZ_HELP && document.getElementById("creaz-help-modal")) {
-        window.CREAZ_HELP.bukaDetailTiket(tkId);
+        window.CREAZ_HELP.bukaDetailTiket(idTarget);
       }
     } catch (e) {}
   }
