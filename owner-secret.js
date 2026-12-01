@@ -251,6 +251,13 @@
         <button id="owner-refresh-btn" class="owner-btn" style="flex:1;">🔄 Segarkan Data</button>
         <button id="owner-clear-btn" class="owner-btn danger">🗑️ Reset Lokal</button>
       </div>
+      <div style="background:#fff;border:2px solid #5a2d0c;border-radius:14px;padding:11px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;">
+        <div>
+          <div style="font-weight:900;font-size:12.5px;color:#5a2d0c;">📞 Fitur Telepon Suara (M.A.Y)</div>
+          <div id="owner-call-status-txt" style="font-size:11px;color:#8c5228;font-weight:700;">⏳ Mengecek status...</div>
+        </div>
+        <button type="button" id="owner-toggle-call-btn" class="owner-btn" style="padding:7px 14px;font-size:12px;">Memuat...</button>
+      </div>
       <div style="background:#fff;border:2px solid #5a2d0c;border-radius:14px;padding:11px;margin-bottom:14px;text-align:left;"><div style="font-weight:900;font-size:13px;margin-bottom:8px;">📩 Umpan Balik &amp; Chat Pembeli (Maks 50):</div><div id="owner-feedback-list" style="font-size:12px;color:#8c5228;">⏳ Memuat laporan masuk...</div></div>
       <div style="text-align:left;font-weight:900;font-size:13px;margin-bottom:8px;">📋 Riwayat Pengunjung Terbaru (Maks 100):</div>
       <div style="text-align:left;">${daftarHTML}</div>
@@ -267,13 +274,138 @@
             }).catch(() => {});
           };
         });
-        box.querySelectorAll(".owner-send-rep").forEach(b=>b.onclick=async()=>{const id=b.dataset.tk,txt=(document.getElementById("rep-"+id)?.value||"").trim();if(!txt)return;const cur=obj[id],old=Array.isArray(cur.messages)?cur.messages:Object.values(cur.messages||{}),d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${id}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:old.concat([{sender:"store",label:"Umpan Balik Crea'z",text:txt,time:tStr}]).slice(-30),status:"open",updatedAt:Date.now()})});muatUmpanBalikOwner();});box.querySelectorAll(".owner-done-tk").forEach(b=>b.onclick=async()=>{const d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:"resolved",resolvedAt:tStr,updatedAt:Date.now()})});muatUmpanBalikOwner();});box.querySelectorAll(".owner-del-tk").forEach(b=>b.onclick=async()=>{if(confirm("Hapus tiket ini?")){await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`,{method:"DELETE"});muatUmpanBalikOwner();}});;}catch(e){box.innerHTML="Gagal memuat laporan.";}}muatUmpanBalikOwner();
+        box.querySelectorAll(".owner-send-rep").forEach(b=>b.onclick=async()=>{const id=b.dataset.tk,txt=(document.getElementById("rep-"+id)?.value||"").trim();if(!txt)return;const cur=obj[id],old=Array.isArray(cur.messages)?cur.messages:Object.values(cur.messages||{}),d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${id}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:old.concat([{sender:"store",label:"Umpan Balik Crea'z",text:txt,time:tStr}]).slice(-30),status:"open",updatedAt:Date.now()})});async function initToggleCallOwner() {
+      const btn = document.getElementById("owner-toggle-call-btn"), txt = document.getElementById("owner-call-status-txt"), fbUrl = getFirebaseUrl();
+      if (!btn || !txt || !fbUrl) return;
+      let aktif = true;
+      try {
+        const r = await fetch(`${fbUrl}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" });
+        const v = await r.json();
+        aktif = (v === false) ? false : true;
+      } catch (e) {}
+      const renderToggle = () => {
+        txt.innerHTML = aktif ? "<span style='color:#15803d;'>🟢 AKTIF (Muncul di chat pembeli)</span>" : "<span style='color:#b91c1c;'>🔴 NONAKTIF (Disembunyikan)</span>";
+        btn.innerText = aktif ? "Matikan" : "Aktifkan";
+        btn.style.background = aktif ? "#fee2e2" : "#dcfce7";
+        btn.style.color = aktif ? "#b91c1c" : "#15803d";
+      };
+      renderToggle();
+      btn.onclick = async () => {
+        aktif = !aktif;
+        renderToggle();
+        await fetch(`${fbUrl}/public_settings/call_enabled.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aktif)
+        });
+      };
+    }
+    initToggleCallOwner();
+    muatUmpanBalikOwner();});box.querySelectorAll(".owner-done-tk").forEach(b=>b.onclick=async()=>{const d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:"resolved",resolvedAt:tStr,updatedAt:Date.now()})});async function initToggleCallOwner() {
+      const btn = document.getElementById("owner-toggle-call-btn"), txt = document.getElementById("owner-call-status-txt"), fbUrl = getFirebaseUrl();
+      if (!btn || !txt || !fbUrl) return;
+      let aktif = true;
+      try {
+        const r = await fetch(`${fbUrl}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" });
+        const v = await r.json();
+        aktif = (v === false) ? false : true;
+      } catch (e) {}
+      const renderToggle = () => {
+        txt.innerHTML = aktif ? "<span style='color:#15803d;'>🟢 AKTIF (Muncul di chat pembeli)</span>" : "<span style='color:#b91c1c;'>🔴 NONAKTIF (Disembunyikan)</span>";
+        btn.innerText = aktif ? "Matikan" : "Aktifkan";
+        btn.style.background = aktif ? "#fee2e2" : "#dcfce7";
+        btn.style.color = aktif ? "#b91c1c" : "#15803d";
+      };
+      renderToggle();
+      btn.onclick = async () => {
+        aktif = !aktif;
+        renderToggle();
+        await fetch(`${fbUrl}/public_settings/call_enabled.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aktif)
+        });
+      };
+    }
+    initToggleCallOwner();
+    muatUmpanBalikOwner();});box.querySelectorAll(".owner-del-tk").forEach(b=>b.onclick=async()=>{if(confirm("Hapus tiket ini?")){await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`,{method:"DELETE"});async function initToggleCallOwner() {
+      const btn = document.getElementById("owner-toggle-call-btn"), txt = document.getElementById("owner-call-status-txt"), fbUrl = getFirebaseUrl();
+      if (!btn || !txt || !fbUrl) return;
+      let aktif = true;
+      try {
+        const r = await fetch(`${fbUrl}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" });
+        const v = await r.json();
+        aktif = (v === false) ? false : true;
+      } catch (e) {}
+      const renderToggle = () => {
+        txt.innerHTML = aktif ? "<span style='color:#15803d;'>🟢 AKTIF (Muncul di chat pembeli)</span>" : "<span style='color:#b91c1c;'>🔴 NONAKTIF (Disembunyikan)</span>";
+        btn.innerText = aktif ? "Matikan" : "Aktifkan";
+        btn.style.background = aktif ? "#fee2e2" : "#dcfce7";
+        btn.style.color = aktif ? "#b91c1c" : "#15803d";
+      };
+      renderToggle();
+      btn.onclick = async () => {
+        aktif = !aktif;
+        renderToggle();
+        await fetch(`${fbUrl}/public_settings/call_enabled.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aktif)
+        });
+      };
+    }
+    initToggleCallOwner();
+    muatUmpanBalikOwner();}});;}catch(e){box.innerHTML="Gagal memuat laporan.";}}async function initToggleCallOwner() {
+      const btn = document.getElementById("owner-toggle-call-btn"), txt = document.getElementById("owner-call-status-txt"), fbUrl = getFirebaseUrl();
+      if (!btn || !txt || !fbUrl) return;
+      let aktif = true;
+      try {
+        const r = await fetch(`${fbUrl}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" });
+        const v = await r.json();
+        aktif = (v === false) ? false : true;
+      } catch (e) {}
+      const renderToggle = () => {
+        txt.innerHTML = aktif ? "<span style='color:#15803d;'>🟢 AKTIF (Muncul di chat pembeli)</span>" : "<span style='color:#b91c1c;'>🔴 NONAKTIF (Disembunyikan)</span>";
+        btn.innerText = aktif ? "Matikan" : "Aktifkan";
+        btn.style.background = aktif ? "#fee2e2" : "#dcfce7";
+        btn.style.color = aktif ? "#b91c1c" : "#15803d";
+      };
+      renderToggle();
+      btn.onclick = async () => {
+        aktif = !aktif;
+        renderToggle();
+        await fetch(`${fbUrl}/public_settings/call_enabled.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aktif)
+        });
+      };
+    }
+    initToggleCallOwner();
+    muatUmpanBalikOwner();
     if (window._ownerFbPoll) clearInterval(window._ownerFbPoll);
     window._ownerFbPoll = setInterval(() => {
       if (!document.getElementById("owner-feedback-list")) { clearInterval(window._ownerFbPoll); return; }
       const aktif = document.activeElement;
       if (aktif && aktif.id && aktif.id.startsWith("rep-")) return;
-      muatUmpanBalikOwner();
+      async function initToggleCallOwner() {
+      const btn = document.getElementById("owner-toggle-call-btn"), txt = document.getElementById("owner-call-status-txt"), fbUrl = getFirebaseUrl();
+      if (!btn || !txt || !fbUrl) return;
+      let aktif = true;
+      try {
+        const r = await fetch(`${fbUrl}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" });
+        const v = await r.json();
+        aktif = (v === false) ? false : true;
+      } catch (e) {}
+      const renderToggle = () => {
+        txt.innerHTML = aktif ? "<span style='color:#15803d;'>🟢 AKTIF (Muncul di chat pembeli)</span>" : "<span style='color:#b91c1c;'>🔴 NONAKTIF (Disembunyikan)</span>";
+        btn.innerText = aktif ? "Matikan" : "Aktifkan";
+        btn.style.background = aktif ? "#fee2e2" : "#dcfce7";
+        btn.style.color = aktif ? "#b91c1c" : "#15803d";
+      };
+      renderToggle();
+      btn.onclick = async () => {
+        aktif = !aktif;
+        renderToggle();
+        await fetch(`${fbUrl}/public_settings/call_enabled.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aktif)
+        });
+      };
+    }
+    initToggleCallOwner();
+    muatUmpanBalikOwner();
     }, 3000);
     document.getElementById("owner-clear-btn").onclick = () => {
       if (confirm("Hapus riwayat pengunjung lokal di perangkat ini?")) {
