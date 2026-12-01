@@ -46,7 +46,9 @@ window.CREAZ_HELP = (function () {
     if (!tiket || !tiket.messages) { bukaPusatBantuan(); return; }
     const msgs = Array.isArray(tiket.messages) ? tiket.messages : Object.values(tiket.messages), closed = tiket.status === "resolved";
     const isTyping = !closed && (Date.now() - (Number(tiket.ownerTyping) || 0) < 4000);
-    const listHTML = msgs.map(m => m.sender === "store"
+    const listHTML = msgs.map(m => m.sender === "call_log"
+      ? `<div style="text-align:center;margin:10px 0;"><span style="display:inline-block;background:#fff;border:1.5px solid #5a2d0c;color:#5a2d0c;font-size:11.5px;font-weight:800;padding:5px 13px;border-radius:99px;box-shadow:0 2px 0 rgba(90,45,12,.12);">${m.text} • <span style="color:#8c5228;font-weight:700;">${m.time || ""}</span></span></div>`
+      : m.sender === "store"
       ? `<div style="margin-bottom:12px;"><div style="font-weight:900;font-size:11.5px;color:#5a2d0c;margin:0 0 4px 4px;display:flex;align-items:center;gap:4px;"><span>Maya</span>${VERIFIED_SVG}</div><div style="max-width:85%;background:#fff;border:1.5px solid #d6c7a1;border-radius:16px 16px 16px 4px;padding:10px 13px;box-shadow:0 2px 4px rgba(90,45,12,.08);"><div style="font-size:12.5px;line-height:1.5;color:#2d1606;white-space:pre-line;">${m.text}</div><div style="font-size:10px;color:#8c5228;text-align:right;margin-top:5px;">${m.time || ""}</div></div></div>`
       : `<div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><div style="max-width:82%;background:#f4be2c;border:1.5px solid #5a2d0c;border-radius:16px 16px 4px 16px;padding:10px 13px;box-shadow:0 2px 0 rgba(90,45,12,.15);"><div style="font-size:12.5px;line-height:1.45;color:#2d1606;font-weight:700;white-space:pre-line;">${m.text}</div><div style="font-size:10px;color:#5a2d0c;text-align:right;margin-top:5px;">${m.time || ""}</div></div></div>`).join("");
     const typingHTML = isTyping ? `<div style="display:inline-flex;align-items:center;background:#fff;border:1.5px solid #d6c7a1;border-radius:16px;padding:10px 14px;margin-bottom:8px;"><span class="wa-dot"></span><span class="wa-dot"></span><span class="wa-dot"></span></div>` : "";
