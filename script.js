@@ -503,9 +503,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 <span id="badge-profil-views" style="background:#fff;color:#5a2d0c;border:1.5px solid #5a2d0c;font-size:10px;font-weight:900;padding:3px 9px;border-radius:99px;">👁️ Profil dilihat ...</span>
               </div>
               <div style="background:#fff;border:1.5px solid #e6dec8;border-radius:12px;padding:10px;margin-bottom:12px;text-align:left;font-size:12px;color:#5a2d0c;line-height:1.55;">
-                <div style="margin-bottom:4px;">🥔 <b>Produk:</b> Aneka keripik &amp; camilan renyah pilihan alami.</div>
-                <div style="margin-bottom:4px;">📍 <b>Produksi:</b> Desa Kaligending, Kec. Karangsambung, Kab. Kebumen.</div>
-                <div>⏰ <b>Layanan Order:</b> Setiap hari (08.00 – 21.00 WIB)</div>
+                <div style="display:flex;align-items:flex-start;gap:7px;margin-bottom:6px;"><span style="flex-shrink:0;">🥔</span><div><b>Produk:</b> Aneka keripik &amp; camilan renyah pilihan alami.</div></div>
+                <div style="display:flex;align-items:flex-start;gap:7px;margin-bottom:6px;"><span style="flex-shrink:0;">📍</span><div><b>Produksi:</b> Desa Kaligending, Kec. Karangsambung, Kab. Kebumen.</div></div>
+                <div style="display:flex;align-items:flex-start;gap:7px;"><span style="flex-shrink:0;">⏰</span><div><b>Layanan Order:</b> Setiap hari (08.00 – 21.00 WIB)</div></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <button type="button" id="btn-lihat-produk-brand" style="width:100%;background:#5a2d0c;color:#fef7dc;font-weight:800;font-size:13px;padding:10px;border-radius:10px;border:1.5px solid #5a2d0c;cursor:pointer;">🛍️ Lihat Semua Produk</button>
