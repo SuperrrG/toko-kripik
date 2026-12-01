@@ -264,24 +264,31 @@
 
     `;
     document.getElementById("owner-refresh-btn").onclick = () => jalankanDenganLoading("🔄 Memuat ulang statistik...", 900, bukaDashboardOwner);
-    async function muatUmpanBalikOwner(){const box=document.getElementById("owner-feedback-list"),fbUrl=getFirebaseUrl();if(!box||!fbUrl)return;try{const res=await fetch(`${fbUrl}/feedback_tickets.json?t=${Date.now()}`,{cache:"no-store"}),obj=await res.json();if(!obj||typeof obj!=="object"){box.innerHTML="Belum ada laporan masuk.";return;}const list=Object.values(obj).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));box.innerHTML=list.map(tk=>{const msgs=Array.isArray(tk.messages)?tk.messages:Object.values(tk.messages||{}),ch=msgs.map(m=>`<div style="margin:4px 0;padding:6px 8px;border-radius:8px;background:${m.sender==="store"?"#fef7dc":"#f3f4f6"};color:#2d1606;"><b>${m.sender==="store"?"🍪 Crea'z":"👤 Pembeli"}</b> <small>(${m.time||""})</small><br>${m.text}</div>`).join(""),st=tk.status==="resolved"?`<span style="color:#15803d;font-weight:900;">✅ Selesai</span>`:`<span style="color:#b45309;font-weight:900;">🟡 Aktif</span>`;return `<div style="border:1.5px solid #5a2d0c;border-radius:10px;padding:8px;margin-bottom:8px;background:#fffdf7;"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;"><span>🆔 ${tk.createdAt||""}</span>${st}</div>${ch}<div style="display:flex;gap:5px;margin-top:6px;"><input type="text" id="rep-${tk.id}" placeholder="Balas sebagai Crea'z..." style="flex:1;padding:6px 8px;border:1.5px solid #5a2d0c;border-radius:8px;font-size:11.5px;"><button type="button" data-tk="${tk.id}" class="owner-btn owner-send-rep" style="padding:5px 9px;font-size:11px;">Kirim</button><button type="button" data-tk="${tk.id}" class="owner-btn owner-done-tk" style="padding:5px 8px;font-size:11px;background:#dcfce7;">✅</button><button type="button" data-tk="${tk.id}" class="owner-btn danger owner-del-tk" style="padding:5px 8px;font-size:11px;">🗑️</button></div></div>`;}).join("");box.querySelectorAll("input[id^='rep-']").forEach(inp => {
-          inp.oninput = () => {
-            const tkId = inp.id.replace("rep-", "");
-            fetch(`${fbUrl}/feedback_tickets/${tkId}.json`, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ownerTyping: inp.value.trim().length > 0 })
-            }).catch(() => {});
-          };
-        });
+    async function muatUmpanBalikOwner() {
+      const box = document.getElementById("owner-feedback-list"), fbUrl = getFirebaseUrl();
+      if (!box || !fbUrl) return;
+      try {
+        const res = await fetch(`${fbUrl}/feedback_tickets.json?t=${Date.now()}`, { cache: "no-store" });
+        const obj = await res.json();
+        if (!obj || typeof obj !== "object") { box.innerHTML = "Belum ada laporan masuk."; return; }
+        const list = Object.values(obj).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        box.innerHTML = list.map(tk => {
+          const msgs = Array.isArray(tk.messages) ? tk.messages : Object.values(tk.messages || {});
+          const ch = msgs.map(m => {
+            const nama = m.sender === "call_log" ? "📞 Log Panggilan" : (m.sender === "store" ? "🍪 M.A.Y" : "👤 Pembeli");
+            return `<div style="margin:4px 0;padding:6px 8px;border-radius:8px;background:${m.sender === "store" ? "#fef7dc" : "#f3f4f6"};color:#2d1606;"><b>${nama}</b> <small>(${m.time || ""})</small><br>${m.text}</div>`;
+          }).join("");
+          const isUserTyp = tk.status !== "resolved" && (Date.now() - (Number(tk.userTyping) || 0) < 6000);
+          const uTyp = `<div id="utyp-${tk.id}" style="display:${isUserTyp ? "inline-flex" : "none"};align-items:center;gap:5px;background:#fef7dc;border:1px solid #5a2d0c;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;color:#5a2d0c;margin-top:4px;"><span>👤 Pembeli sedang mengetik</span><span class="wa-dot"></span><span class="wa-dot"></span><span class="wa-dot"></span></div>`;
+          const st = tk.status === "resolved" ? `<span style="color:#15803d;font-weight:900;">✅ Selesai</span>` : `<span style="color:#b45309;font-weight:900;">🟡 Aktif</span>`;
+          return `<div style="border:1.5px solid #5a2d0c;border-radius:10px;padding:8px;margin-bottom:8px;background:#fffdf7;"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;"><span>🆔 ${tk.createdAt || ""}</span>${st}</div>${ch}${uTyp}<div style="display:flex;gap:5px;margin-top:6px;"><input type="text" id="rep-${tk.id}" placeholder="Balas sebagai M.A.Y..." style="flex:1;padding:6px 8px;border:1.5px solid #5a2d0c;border-radius:8px;font-size:11.5px;"><button type="button" data-tk="${tk.id}" class="owner-btn owner-send-rep" style="padding:5px 9px;font-size:11px;">Kirim</button><button type="button" data-tk="${tk.id}" class="owner-btn owner-done-tk" style="padding:5px 8px;font-size:11px;background:#dcfce7;">✅</button><button type="button" data-tk="${tk.id}" class="owner-btn danger owner-del-tk" style="padding:5px 8px;font-size:11px;">🗑️</button></div></div>`;
+        }).join("");
+
         box.querySelectorAll("input[id^='rep-']").forEach(inp => {
           let oTmr = null;
           const sendOwnerTyp = (val) => {
             const tkId = inp.id.replace("rep-", "");
-            fetch(`${fbUrl}/feedback_tickets/${tkId}.json`, {
-              method: "PATCH", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ownerTyping: val })
-            }).catch(() => {});
+            fetch(`${fbUrl}/feedback_tickets/${tkId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ownerTyping: val }) }).catch(() => {});
           };
           inp.oninput = () => {
             clearTimeout(oTmr);
@@ -291,40 +298,50 @@
           };
           inp.onblur = () => { clearTimeout(oTmr); sendOwnerTyp(0); };
         });
-        box.querySelectorAll(".owner-send-rep").forEach(b=>b.onclick=async()=>{const id=b.dataset.tk,txt=(document.getElementById("rep-"+id)?.value||"").trim();if(!txt)return;const cur=obj[id],old=Array.isArray(cur.messages)?cur.messages:Object.values(cur.messages||{}),d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${id}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:old.concat([{sender:"store",label:"Umpan Balik Crea'z",text:txt,time:tStr}]).slice(-30),status:"open",ownerTyping:0,updatedAt:Date.now()})});async function initToggleCallOwner() {
-      const btn = document.getElementById("owner-toggle-call-btn"), txt = document.getElementById("owner-call-status-txt"), fbUrl = getFirebaseUrl();
-      if (!btn || !txt || !fbUrl) return;
-      let aktif = true;
-      try {
-        const r = await fetch(`${fbUrl}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" });
-        const v = await r.json();
-        aktif = (v === false) ? false : true;
-      } catch (e) {}
-      const renderToggle = () => {
-        txt.innerHTML = aktif ? "<span style='color:#15803d;'>🟢 AKTIF (Muncul di chat pembeli)</span>" : "<span style='color:#b91c1c;'>🔴 NONAKTIF (Disembunyikan)</span>";
-        btn.innerText = aktif ? "Matikan" : "Aktifkan";
-        btn.style.background = aktif ? "#fee2e2" : "#dcfce7";
-        btn.style.color = aktif ? "#b91c1c" : "#15803d";
-      };
-      renderToggle();
-      btn.onclick = async () => {
-        aktif = !aktif;
-        renderToggle();
-        await fetch(`${fbUrl}/public_settings/call_enabled.json`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aktif)
+
+        box.querySelectorAll(".owner-send-rep").forEach(b => b.onclick = async () => {
+          const id = b.dataset.tk, inp = document.getElementById("rep-" + id), txt = (inp?.value || "").trim();
+          if (!txt) return;
+          b.disabled = true;
+          try {
+            const latestRes = await fetch(`${fbUrl}/feedback_tickets/${id}.json?t=${Date.now()}`, { cache: "no-store" });
+            const latestTk = await latestRes.json() || obj[id] || {};
+            const oldMsgs = Array.isArray(latestTk.messages) ? latestTk.messages : Object.values(latestTk.messages || {});
+            const d = new Date(), p = n => String(n).padStart(2, "0");
+            const tStr = `${p(d.getHours())}:${p(d.getMinutes())} WIB`;
+            const nextMsgs = oldMsgs.concat([{ sender: "store", label: "M.A.Y", text: txt, time: tStr }]).slice(-30);
+            await fetch(`${fbUrl}/feedback_tickets/${id}.json`, {
+              method: "PATCH", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ messages: nextMsgs, status: "open", ownerTyping: 0, updatedAt: Date.now() })
+            });
+            if (inp) inp.value = "";
+          } finally { b.disabled = false; }
+          muatUmpanBalikOwner();
         });
-      };
+
+        box.querySelectorAll(".owner-done-tk").forEach(b => b.onclick = async () => {
+          const d = new Date(), p = n => String(n).padStart(2, "0");
+          const tStr = `${p(d.getHours())}:${p(d.getMinutes())} WIB`;
+          await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`, {
+            method: "PATCH", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "resolved", resolvedAt: tStr, updatedAt: Date.now() })
+          });
+          muatUmpanBalikOwner();
+        });
+
+        box.querySelectorAll(".owner-del-tk").forEach(b => b.onclick = async () => {
+          if (confirm("Hapus tiket ini?")) {
+            await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`, { method: "DELETE" });
+            muatUmpanBalikOwner();
+          }
+        });
+      } catch (e) { box.innerHTML = "Gagal memuat laporan."; }
     }
-    initToggleCallOwner();
-    muatUmpanBalikOwner();});box.querySelectorAll(".owner-done-tk").forEach(b=>b.onclick=async()=>{const d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:"resolved",resolvedAt:tStr,updatedAt:Date.now()})});async function initToggleCallOwner() {
+    async function initToggleCallOwner() {
       const btn = document.getElementById("owner-toggle-call-btn"), txt = document.getElementById("owner-call-status-txt"), fbUrl = getFirebaseUrl();
       if (!btn || !txt || !fbUrl) return;
       let aktif = true;
-      try {
-        const r = await fetch(`${fbUrl}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" });
-        const v = await r.json();
-        aktif = (v === false) ? false : true;
-      } catch (e) {}
+      try { const r = await fetch(`${fbUrl}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" }); const v = await r.json(); aktif = (v === false) ? false : true; } catch (e) {}
       const renderToggle = () => {
         txt.innerHTML = aktif ? "<span style='color:#15803d;'>🟢 AKTIF (Muncul di chat pembeli)</span>" : "<span style='color:#b91c1c;'>🔴 NONAKTIF (Disembunyikan)</span>";
         btn.innerText = aktif ? "Matikan" : "Aktifkan";
@@ -333,61 +350,8 @@
       };
       renderToggle();
       btn.onclick = async () => {
-        aktif = !aktif;
-        renderToggle();
-        await fetch(`${fbUrl}/public_settings/call_enabled.json`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aktif)
-        });
-      };
-    }
-    initToggleCallOwner();
-    muatUmpanBalikOwner();});box.querySelectorAll(".owner-del-tk").forEach(b=>b.onclick=async()=>{if(confirm("Hapus tiket ini?")){await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`,{method:"DELETE"});async function initToggleCallOwner() {
-      const btn = document.getElementById("owner-toggle-call-btn"), txt = document.getElementById("owner-call-status-txt"), fbUrl = getFirebaseUrl();
-      if (!btn || !txt || !fbUrl) return;
-      let aktif = true;
-      try {
-        const r = await fetch(`${fbUrl}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" });
-        const v = await r.json();
-        aktif = (v === false) ? false : true;
-      } catch (e) {}
-      const renderToggle = () => {
-        txt.innerHTML = aktif ? "<span style='color:#15803d;'>🟢 AKTIF (Muncul di chat pembeli)</span>" : "<span style='color:#b91c1c;'>🔴 NONAKTIF (Disembunyikan)</span>";
-        btn.innerText = aktif ? "Matikan" : "Aktifkan";
-        btn.style.background = aktif ? "#fee2e2" : "#dcfce7";
-        btn.style.color = aktif ? "#b91c1c" : "#15803d";
-      };
-      renderToggle();
-      btn.onclick = async () => {
-        aktif = !aktif;
-        renderToggle();
-        await fetch(`${fbUrl}/public_settings/call_enabled.json`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aktif)
-        });
-      };
-    }
-    initToggleCallOwner();
-    muatUmpanBalikOwner();}});;}catch(e){box.innerHTML="Gagal memuat laporan.";}}async function initToggleCallOwner() {
-      const btn = document.getElementById("owner-toggle-call-btn"), txt = document.getElementById("owner-call-status-txt"), fbUrl = getFirebaseUrl();
-      if (!btn || !txt || !fbUrl) return;
-      let aktif = true;
-      try {
-        const r = await fetch(`${fbUrl}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" });
-        const v = await r.json();
-        aktif = (v === false) ? false : true;
-      } catch (e) {}
-      const renderToggle = () => {
-        txt.innerHTML = aktif ? "<span style='color:#15803d;'>🟢 AKTIF (Muncul di chat pembeli)</span>" : "<span style='color:#b91c1c;'>🔴 NONAKTIF (Disembunyikan)</span>";
-        btn.innerText = aktif ? "Matikan" : "Aktifkan";
-        btn.style.background = aktif ? "#fee2e2" : "#dcfce7";
-        btn.style.color = aktif ? "#b91c1c" : "#15803d";
-      };
-      renderToggle();
-      btn.onclick = async () => {
-        aktif = !aktif;
-        renderToggle();
-        await fetch(`${fbUrl}/public_settings/call_enabled.json`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aktif)
-        });
+        aktif = !aktif; renderToggle();
+        await fetch(`${fbUrl}/public_settings/call_enabled.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(aktif) });
       };
     }
     initToggleCallOwner();
