@@ -23,7 +23,7 @@ window.CREAZ_HELP = (function () {
   function injectStyle() {
     if (document.getElementById("creaz-help-style")) return;
     const st = document.createElement("style"); st.id = "creaz-help-style";
-    st.textContent = `.ch-overlay{position:fixed;inset:0;background:rgba(45,22,6,.75);backdrop-filter:blur(4px);z-index:99990;display:flex;align-items:center;justify-content:center;padding:12px}.ch-box{width:100%;max-width:420px;max-height:90vh;overflow-y:auto;background:#fef7dc;border:3px solid #5a2d0c;border-radius:22px;box-shadow:0 10px 0 #5a2d0c;padding:16px;color:#5a2d0c;box-sizing:border-box;text-align:left}.ch-top{display:flex;align-items:center;justify-content:space-between;border-bottom:2px dashed #5a2d0c;padding-bottom:10px;margin-bottom:12px}.ch-back,.ch-close{background:#fff;color:#5a2d0c;border:2px solid #5a2d0c;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.ch-close{background:#fee2e2;color:#b91c1c}.ch-faq-item{background:#fff;border:1.5px solid #5a2d0c;border-radius:12px;margin-bottom:8px;overflow:hidden}.ch-faq-q{width:100%;background:none;border:none;padding:11px 12px;text-align:left;font-weight:800;font-size:12.5px;color:#5a2d0c;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-family:inherit}.ch-faq-a{display:none;padding:8px 12px 11px;font-size:12px;color:#7c4722;line-height:1.5;border-top:1px dashed #e6dec8}.ch-faq-item.open .ch-faq-a{display:block}.ch-btn{width:100%;background:#f4be2c;color:#5a2d0c;border:2px solid #5a2d0c;border-radius:14px;padding:11px 14px;font-weight:900;font-size:13px;box-shadow:0 3px 0 #5a2d0c;cursor:pointer;font-family:inherit}.ch-btn.dark{background:#5a2d0c;color:#fef7dc}@keyframes waTypingDot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}.wa-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#16a34a;margin:0 2px;animation:waTypingDot 1.2s infinite ease-in-out}.wa-dot:nth-child(2){animation-delay:.2s}.wa-dot:nth-child(3){animation-delay:.4s}`;
+    st.textContent = `.ch-overlay{position:fixed;inset:0;background:rgba(45,22,6,.75);backdrop-filter:blur(4px);z-index:99990;display:flex;align-items:center;justify-content:center;padding:12px}.ch-box{width:100%;max-width:420px;max-height:90vh;overflow-y:auto;background:#fef7dc;border:3px solid #5a2d0c;border-radius:22px;box-shadow:0 10px 0 #5a2d0c;padding:16px;color:#5a2d0c;box-sizing:border-box;text-align:left}.ch-top{display:flex;align-items:center;justify-content:space-between;border-bottom:2px dashed #5a2d0c;padding-bottom:10px;margin-bottom:12px}.ch-back,.ch-close{background:#fff;color:#5a2d0c;border:2px solid #5a2d0c;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.ch-close{background:#fee2e2;color:#b91c1c}.ch-faq-item{background:#fff;border:1.5px solid #5a2d0c;border-radius:12px;margin-bottom:8px;overflow:hidden}.ch-faq-q{width:100%;background:none;border:none;padding:11px 12px;text-align:left;font-weight:800;font-size:12.5px;color:#5a2d0c;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-family:inherit}.ch-faq-a{display:none;padding:8px 12px 11px;font-size:12px;color:#7c4722;line-height:1.5;border-top:1px dashed #e6dec8}.ch-faq-item.open .ch-faq-a{display:block}.ch-btn{width:100%;background:#f4be2c;color:#5a2d0c;border:2px solid #5a2d0c;border-radius:14px;padding:11px 14px;font-weight:900;font-size:13px;box-shadow:0 3px 0 #5a2d0c;cursor:pointer;font-family:inherit}.ch-btn.dark{background:#5a2d0c;color:#fef7dc}@keyframes mayWave{0%,100%{transform:scaleY(0.35);opacity:.5}50%{transform:scaleY(1);opacity:1}}.may-wave-bar{display:inline-block;width:3px;height:13px;border-radius:99px;background:linear-gradient(180deg,#16a34a,#f4be2c);margin:0 1.5px;animation:mayWave .9s infinite ease-in-out}.may-wave-bar:nth-child(2){animation-delay:.15s}.may-wave-bar:nth-child(3){animation-delay:.3s}.may-wave-bar:nth-child(4){animation-delay:.45s}.may-wave-bar:nth-child(5){animation-delay:.6s}@keyframes waTypingDot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}.wa-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#16a34a;margin:0 2px;animation:waTypingDot 1.2s infinite ease-in-out}.wa-dot:nth-child(2){animation-delay:.2s}.wa-dot:nth-child(3){animation-delay:.4s}`;
     document.head.appendChild(st);
   }
   async function pangkasTiketLama() {
@@ -40,7 +40,7 @@ window.CREAZ_HELP = (function () {
     injectStyle();
     let wrap = document.getElementById("creaz-help-modal");
     if (!wrap) { wrap = document.createElement("div"); wrap.id = "creaz-help-modal"; wrap.className = "ch-overlay"; document.body.appendChild(wrap); }
-    wrap.innerHTML = `<div class="ch-box" style="text-align:center;padding:28px;">⏳ Membuka obrolan dengan M.A.Y...</div>`;
+    wrap.innerHTML = `<div class="ch-box" style="text-align:center;padding:30px 20px;"><div style="display:inline-flex;align-items:center;justify-content:center;height:22px;margin-bottom:8px;"><span class="may-wave-bar"></span><span class="may-wave-bar"></span><span class="may-wave-bar"></span><span class="may-wave-bar"></span><span class="may-wave-bar"></span></div><div style="font-weight:900;font-size:13px;color:#5a2d0c;letter-spacing:.4px;">M.A.Y • Menghubungkan Jalur...</div></div>`;
     let tiket = null;
     try { const res = await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json?t=${Date.now()}`, { cache: "no-store" }); tiket = await res.json(); } catch (e) {}
     if (!tiket || !tiket.messages) { bukaPusatBantuan(); return; }
@@ -68,7 +68,17 @@ window.CREAZ_HELP = (function () {
         const d = await r.json(); if (!d || !d.messages) return;
         const mArr = Array.isArray(d.messages) ? d.messages : Object.values(d.messages);
         const hNow = JSON.stringify({ m: mArr.length, t: (Date.now() - (Number(d.ownerTyping) || 0) < 4000), s: d.status });
-        if (hNow !== lastHash) { clearInterval(window._creazChatPoll); bukaDetailTiket(ticketId); }
+        if (hNow !== lastHash) {
+          clearInterval(window._creazChatPoll);
+          const scEl = document.getElementById("ch-chat-scroll");
+          if (scEl && !document.getElementById("may-sync-pill")) {
+            const pill = document.createElement("div"); pill.id = "may-sync-pill";
+            pill.style.cssText = "text-align:center;margin:6px 0;";
+            pill.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #16a34a;border-radius:99px;padding:4px 12px;font-size:10.5px;font-weight:900;color:#15803d;box-shadow:0 2px 6px rgba(0,0,0,.08);"><span>M.A.Y</span><span class="may-wave-bar" style="height:10px;"></span><span class="may-wave-bar" style="height:10px;"></span><span class="may-wave-bar" style="height:10px;"></span></span>`;
+            scEl.appendChild(pill); scEl.scrollTop = scEl.scrollHeight;
+            setTimeout(() => bukaDetailTiket(ticketId), 420);
+          } else { bukaDetailTiket(ticketId); }
+        }
       } catch (e) {}
     }, 2500);
     document.getElementById("ch-x").onclick = () => { clearInterval(window._creazChatPoll); wrap.remove(); };
@@ -79,11 +89,16 @@ window.CREAZ_HELP = (function () {
         const tambahan = [{ sender: "user", text: val, time: waktuChat() }];
         if (autoBalas) tambahan.push({ sender: "store", label: "M.A.Y", text: buatBalasanOtomatis(val), time: waktuChat() });
         const baru = msgs.concat(tambahan).slice(-MAX_MSGS);
-        await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: baru, updatedAt: Date.now() }) });
+        await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: baru, userTyping: 0, updatedAt: Date.now() }) });
         bukaDetailTiket(ticketId);
       };
       document.getElementById("ch-send-reply").onclick = () => kirimTeks(document.getElementById("ch-reply-input").value.trim(), false);
       document.getElementById("ch-reply-input").onkeydown = e => { if (e.key === "Enter") kirimTeks(document.getElementById("ch-reply-input").value.trim(), false); };
+      let uTmr = null;
+      const setUserTyping = (v) => fetch(`${FB_URL}/feedback_tickets/${ticketId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userTyping: v }) }).catch(() => {});
+      const rInp = document.getElementById("ch-reply-input");
+      rInp.oninput = () => { clearTimeout(uTmr); if (!rInp.value.trim()) { setUserTyping(0); return; } setUserTyping(Date.now()); uTmr = setTimeout(() => setUserTyping(0), 2500); };
+      rInp.onblur = () => { clearTimeout(uTmr); setUserTyping(0); };
       wrap.querySelectorAll(".ch-qc-item").forEach(btn => { btn.onclick = () => kirimTeks(btn.dataset.q, true); });
       document.getElementById("ch-mark-done").onclick = () => {
         const akhiriSesi = async () => { await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "resolved", resolvedAt: waktuChat(), updatedAt: Date.now() }) }); bukaDetailTiket(ticketId); };
