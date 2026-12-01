@@ -116,17 +116,28 @@ window.CREAZ_HELP = (function () {
     document.getElementById("ch-problem-text").onkeydown = e => { if (e.key === "Enter") mulaiDenganTeks(document.getElementById("ch-problem-text").value.trim()); };
     wrap.querySelectorAll(".ch-qc-item").forEach(b => { b.onclick = () => mulaiDenganTeks(b.dataset.q); });
   }
-  function bukaPusatBantuan() {
+  async function bukaPusatBantuan() {
     injectStyle();
     const bModal = document.getElementById("brand-modal"); if (bModal) bModal.classList.remove("active");
     const ov = document.getElementById("overlay"); if (ov) ov.classList.remove("active");
     let wrap = document.getElementById("creaz-help-modal");
     if (!wrap) { wrap = document.createElement("div"); wrap.id = "creaz-help-modal"; wrap.className = "ch-overlay"; document.body.appendChild(wrap); }
-    const myIds = getMyIds(), tombolRiwayat = myIds.length > 0 ? `<button id="ch-open-last" class="ch-btn dark" style="margin-bottom:8px;">💬 Lanjutkan Obrolan dengan M.A.Y (${myIds.length})</button>` : "";
+
+    let myIds = getMyIds();
+    if (myIds.length > 0) {
+      try {
+        const res = await fetch(`${FB_URL}/feedback_tickets.json?t=${Date.now()}`, { cache: "no-store" });
+        const allTk = await res.json();
+        myIds = (allTk && typeof allTk === "object") ? myIds.filter(id => Boolean(allTk[id] && allTk[id].messages)) : [];
+        localStorage.setItem(LS_MY_TICKETS, JSON.stringify(myIds));
+      } catch (e) {}
+    }
+
+    const tombolRiwayat = myIds.length > 0 ? `<button id="ch-open-last" class="ch-btn dark" style="margin-bottom:8px;">💬 Lanjutkan Obrolan dengan M.A.Y (${myIds.length})</button>` : "";
     wrap.innerHTML = `<div class="ch-box"><div class="ch-top"><div style="display:flex;align-items:center;gap:8px;"><img src="logo.jpg" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #5a2d0c;object-fit:cover;"><span style="font-weight:900;font-size:15.5px;">Pusat Bantuan Crea'z</span></div><button class="ch-close" id="ch-x">✕</button></div><input type="text" id="ch-search-faq" placeholder="🔍 Cari jawaban atau petunjuk..." style="width:100%;padding:9px 12px;border:2px solid #5a2d0c;border-radius:99px;font-size:12.5px;box-sizing:border-box;margin-bottom:12px;font-family:inherit;"><div style="font-weight:900;font-size:12.5px;margin-bottom:8px;color:#8c5228;">📖 Petunjuk Penggunaan & FAQ</div><div id="ch-faq-list"></div><div style="border-top:2px dashed #5a2d0c;margin-top:12px;padding-top:12px;text-align:center;"><div style="font-size:11.5px;color:#8c5228;font-weight:700;margin-bottom:8px;">Butuh bantuan langsung dari M.A.Y &amp; Owner?</div>${tombolRiwayat}<button id="ch-go-report" class="ch-btn">💬 Chat M.A.Y Sekarang</button></div></div>`;
     const renderFaq = (filter = "") => { const q = filter.trim().toLowerCase(), listEl = document.getElementById("ch-faq-list"), cocok = FAQ_LIST.filter(item => !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q)); listEl.innerHTML = cocok.length === 0 ? `<div style="font-size:12px;text-align:center;padding:10px;color:#8c5228;">Tidak ditemukan. Tekan tombol di bawah untuk langsung chat M.A.Y!</div>` : cocok.map(item => `<div class="ch-faq-item"><button type="button" class="ch-faq-q"><span>${item.q}</span><span>›</span></button><div class="ch-faq-a">${item.a}</div></div>`).join(""); listEl.querySelectorAll(".ch-faq-q").forEach(btn => { btn.onclick = () => btn.parentElement.classList.toggle("open"); }); };
     renderFaq(); document.getElementById("ch-search-faq").oninput = e => renderFaq(e.target.value); document.getElementById("ch-x").onclick = () => wrap.remove(); document.getElementById("ch-go-report").onclick = bukaFormLapor;
-    if (myIds.length > 0) document.getElementById("ch-open-last").onclick = () => bukaDetailTiket(myIds);
+    if (myIds.length > 0) document.getElementById("ch-open-last").onclick = () => bukaDetailTiket(myIds[0]);
   }
   return { bukaPusatBantuan, bukaDetailTiket };
 })();
