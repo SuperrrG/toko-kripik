@@ -119,7 +119,7 @@ window.CREAZ_CALL = (function () {
     isCallerRole = true; connectedAt = 0;
     activeTicketId = ticketId || (JSON.parse(localStorage.getItem("creaz_my_feedback_ids_v1") || "[]")[0]) || null;
     await fetch(`${FB_URL}/live_call.json`, { method: "DELETE" });
-    tampilLayarPanggilan("Maya • Keripik Crea'z", "📞 Memanggil Maya...", false);
+    tampilLayarPanggilan("M.A.Y • Keripik Crea'z", "📞 Memanggil M.A.Y...", false);
     bunyiDering(false);
     siapkanPeer("caller");
     const offer = await pc.createOffer();
@@ -142,7 +142,7 @@ window.CREAZ_CALL = (function () {
         }
         if (data.status === "delivered_ringing" && !data.answer) {
           const stEl = document.getElementById("cc-status");
-          if (stEl) stEl.innerText = "🔔 Berdering di HP Maya...";
+          if (stEl) stEl.innerText = "🔔 Berdering di HP M.A.Y...";
         }
         if (data.answer && !pc.currentRemoteDescription) {
           stopDering(); mulaiTimerDurasi();
@@ -195,7 +195,7 @@ window.CREAZ_CALL = (function () {
           if (data.status === "ringing") {
             fetch(`${FB_URL}/live_call.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "delivered_ringing" }) }).catch(() => {});
           }
-          tampilLayarPanggilan("📞 Panggilan Masuk ke Maya!", "Pembeli ingin berbicara dengan Anda...", true);
+          tampilLayarPanggilan("📞 Panggilan Masuk ke M.A.Y!", "Pembeli ingin berbicara dengan Anda...", true);
           bunyiDering(true);
           document.getElementById("cc-accept").onclick = () => terimaPanggilanOwner(data);
         }
