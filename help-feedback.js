@@ -34,7 +34,7 @@ window.CREAZ_HELP = (function () {
     if (window._creazChatPoll) clearInterval(window._creazChatPoll);
     if (window._creazCallStatePoll) clearInterval(window._creazCallStatePoll);
     if (wrapEl) wrapEl.remove();
-    tampilLoadingSuperGM("Menutup Ruang Obrolan...", 550);
+    tampilLoadingSuperGM("Menutup Ruang Obrolan...", 5000);
   }
   function mulaiPantauStatusCall() {
     if (window._creazCallStatePoll) clearInterval(window._creazCallStatePoll);
@@ -172,13 +172,16 @@ window.CREAZ_HELP = (function () {
       };
     }
   }
-  function bukaFormLapor() {
+  function bukaFormLapor(skipLoad) {
+    if (!skipLoad) {
+      const wOld = document.getElementById("creaz-help-modal"); if (wOld) wOld.remove();
+      tampilLoadingSuperGM("Menghubungkan ke Ruang Chat M.A.Y...", 5000, () => bukaFormLapor(true));
+      return;
+    }
     injectStyle();
     let wrap = document.getElementById("creaz-help-modal");
     if (!wrap) { wrap = document.createElement("div"); wrap.id = "creaz-help-modal"; wrap.className = "ch-overlay"; document.body.appendChild(wrap); }
-    wrap.innerHTML = `<div class="ch-box" style="text-align:center;padding:32px 20px;"><div style="display:inline-flex;align-items:center;justify-content:center;height:24px;margin-bottom:10px;"><span class="may-wave-bar"></span><span class="may-wave-bar"></span><span class="may-wave-bar"></span><span class="may-wave-bar"></span><span class="may-wave-bar"></span></div><div style="font-weight:900;font-size:13.5px;color:#5a2d0c;letter-spacing:.4px;">M.A.Y • Membuka Ruang Obrolan...</div></div>`;
-    setTimeout(() => {
-    if (!document.getElementById("creaz-help-modal")) return;
+    {
     wrap.innerHTML = `<div class="ch-box" style="padding:0;display:flex;flex-direction:column;overflow:hidden;">${headerMayaHTML("Aktif", false)}<div style="background:#f7efd8;padding:12px;min-height:240px;max-height:56vh;overflow-y:auto;"><div style="text-align:center;margin-bottom:12px;"><span style="background:rgba(90,45,12,0.12);color:#5a2d0c;font-size:10.5px;font-weight:800;padding:3px 11px;border-radius:99px;">${tanggalChip()}</span></div><div style="margin-bottom:10px;"><div style="font-weight:900;font-size:11.5px;color:#5a2d0c;margin:0 0 4px 4px;display:flex;align-items:center;gap:4px;"><span>M.A.Y</span>${VERIFIED_SVG}</div><div style="max-width:85%;background:#fff;border:1.5px solid #d6c7a1;border-radius:16px 16px 16px 4px;padding:10px 13px;"><div style="font-size:12.5px;line-height:1.5;color:#2d1606;">Halo Kak! 👋 Aku <b>M.A.Y</b>, asisten Keripik Crea'z. Pilih topik di Quick Chat atau langsung tulis pertanyaanmu di bawah ya!</div><div style="font-size:10px;color:#8c5228;text-align:right;margin-top:5px;">${waktuChat()}</div></div></div>${quickChatBoxHTML()}</div><div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fef7dc;border-top:1.5px solid #e0cfa8;"><input type="text" id="ch-problem-text" placeholder="Ketik pesan..." style="flex:1;padding:10px 14px;border:1.5px solid #5a2d0c;border-radius:99px;font-size:12.5px;background:#fff;color:#2d1606;font-family:inherit;"><button id="ch-submit-problem" style="width:38px;height:38px;border-radius:50%;background:#16a34a;color:#fff;border:1.5px solid #5a2d0c;font-size:15px;font-weight:900;cursor:pointer;flex-shrink:0;">➤</button></div></div>`;
     document.getElementById("ch-x").onclick = () => tutupDenganLoadingSuperGM(wrap); document.getElementById("ch-back-home").onclick = bukaPusatBantuan;
     const qcTog = document.getElementById("ch-qc-toggle");
@@ -199,14 +202,14 @@ window.CREAZ_HELP = (function () {
     document.getElementById("ch-problem-text").onkeydown = e => { if (e.key === "Enter") mulaiDenganTeks(document.getElementById("ch-problem-text").value.trim()); };
     wrap.querySelectorAll(".ch-qc-item").forEach(b => { b.onclick = () => mulaiDenganTeks(b.dataset.q); });
     mulaiPantauStatusCall();
-    }, 700);
+    }
   }
   async function bukaPusatBantuan(skipIntro) {
     injectStyle();
     const bModal = document.getElementById("brand-modal"); if (bModal) bModal.classList.remove("active");
     const ov = document.getElementById("overlay"); if (ov) ov.classList.remove("active");
     if (!skipIntro) {
-      tampilLoadingSuperGM("Menghubungkan SuperG × M.A.Y...", 650, () => bukaPusatBantuan(true));
+      tampilLoadingSuperGM("Menghubungkan SuperG × M.A.Y...", 5000, () => bukaPusatBantuan(true));
       return;
     }
     let wrap = document.getElementById("creaz-help-modal");
@@ -225,8 +228,8 @@ window.CREAZ_HELP = (function () {
     const tombolRiwayat = myIds.length > 0 ? `<button id="ch-open-last" class="ch-btn dark" style="margin-bottom:8px;">💬 Lanjutkan Obrolan dengan M.A.Y (${myIds.length})</button>` : "";
     wrap.innerHTML = `<div class="ch-box"><div class="ch-top"><div style="display:flex;align-items:center;gap:8px;"><img src="logo.jpg" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #5a2d0c;object-fit:cover;"><span style="font-weight:900;font-size:15.5px;">Pusat Bantuan Crea'z</span></div><button class="ch-close" id="ch-x">✕</button></div><input type="text" id="ch-search-faq" placeholder="🔍 Cari jawaban atau petunjuk..." style="width:100%;padding:9px 12px;border:2px solid #5a2d0c;border-radius:99px;font-size:12.5px;box-sizing:border-box;margin-bottom:12px;font-family:inherit;"><div style="font-weight:900;font-size:12.5px;margin-bottom:8px;color:#8c5228;">📖 Petunjuk Penggunaan & FAQ</div><div id="ch-faq-list"></div><div style="border-top:2px dashed #5a2d0c;margin-top:12px;padding-top:12px;text-align:center;"><div style="font-size:11.5px;color:#8c5228;font-weight:700;margin-bottom:8px;">Butuh bantuan langsung dari M.A.Y &amp; Owner?</div>${tombolRiwayat}<button id="ch-go-report" class="ch-btn">💬 Chat M.A.Y Sekarang</button></div></div>`;
     const renderFaq = (filter = "") => { const q = filter.trim().toLowerCase(), listEl = document.getElementById("ch-faq-list"), cocok = FAQ_LIST.filter(item => !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q)); listEl.innerHTML = cocok.length === 0 ? `<div style="font-size:12px;text-align:center;padding:10px;color:#8c5228;">Tidak ditemukan. Tekan tombol di bawah untuk langsung chat M.A.Y!</div>` : cocok.map(item => `<div class="ch-faq-item"><button type="button" class="ch-faq-q"><span>${item.q}</span><span>›</span></button><div class="ch-faq-a">${item.a}</div></div>`).join(""); listEl.querySelectorAll(".ch-faq-q").forEach(btn => { btn.onclick = () => btn.parentElement.classList.toggle("open"); }); };
-    renderFaq(); document.getElementById("ch-search-faq").oninput = e => renderFaq(e.target.value); document.getElementById("ch-x").onclick = () => tutupDenganLoadingSuperGM(wrap); document.getElementById("ch-go-report").onclick = bukaFormLapor;
-    if (myIds.length > 0) document.getElementById("ch-open-last").onclick = () => bukaDetailTiket(myIds[0]);
+    renderFaq(); document.getElementById("ch-search-faq").oninput = e => renderFaq(e.target.value); document.getElementById("ch-x").onclick = () => tutupDenganLoadingSuperGM(wrap); document.getElementById("ch-go-report").onclick = () => bukaFormLapor(false);
+    if (myIds.length > 0) document.getElementById("ch-open-last").onclick = () => { wrap.remove(); tampilLoadingSuperGM("Membuka Riwayat Chat M.A.Y...", 5000, () => bukaDetailTiket(myIds[0])); };
   }
   return { bukaPusatBantuan, bukaDetailTiket };
 })();
