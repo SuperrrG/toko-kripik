@@ -38,21 +38,21 @@ window.CREAZ_HELP = (function () {
     const listHTML = msgs.map(m => m.sender === "store"
       ? `<div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:12px;"><img src="logo.jpg" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid #5a2d0c;flex-shrink:0;"><div style="max-width:80%;background:#fff;border:1.5px solid #5a2d0c;border-radius:16px 16px 16px 4px;padding:9px 12px;box-shadow:0 2px 0 rgba(90,45,12,.12);"><div style="font-weight:900;font-size:11px;color:#b45309;margin-bottom:2px;">🍪 Keripik Crea'z</div><div style="font-size:12.5px;line-height:1.45;color:#2d1606;white-space:pre-line;">${m.text}</div><div style="font-size:9.5px;color:#8c5228;text-align:right;margin-top:4px;">${m.time || ""}</div></div></div>`
       : `<div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><div style="max-width:80%;background:#f4be2c;border:1.5px solid #5a2d0c;border-radius:16px 16px 4px 16px;padding:9px 12px;box-shadow:0 2px 0 rgba(90,45,12,.15);"><div style="font-size:12.5px;line-height:1.45;color:#2d1606;font-weight:600;white-space:pre-line;">${m.text}</div><div style="font-size:9.5px;color:#5a2d0c;text-align:right;margin-top:4px;">${m.time || ""} ✓✓</div></div></div>`).join("");
-    const typingHTML = (!closed && tiket.ownerTyping) ? `<div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:8px;"><img src="logo.jpg" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid #5a2d0c;flex-shrink:0;"><div style="background:#fff;border:1.5px solid #5a2d0c;border-radius:16px 16px 16px 4px;padding:9px 13px;"><span style="font-size:11px;font-weight:800;color:#8c5228;margin-right:4px;">Mengetik</span><span class="wa-dot"></span><span class="wa-dot"></span><span class="wa-dot"></span></div></div>` : "";
+    const typingHTML = (!closed && (Date.now() - (Number(tiket.ownerTyping) || 0) < 4000)) ? `<div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:8px;"><img src="logo.jpg" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid #5a2d0c;flex-shrink:0;"><div style="background:#fff;border:1.5px solid #5a2d0c;border-radius:16px 16px 16px 4px;padding:9px 13px;"><span style="font-size:11px;font-weight:800;color:#8c5228;margin-right:4px;">Mengetik</span><span class="wa-dot"></span><span class="wa-dot"></span><span class="wa-dot"></span></div></div>` : "";
     const penutupHTML = closed
       ? `<div style="background:#f0fdf4;border:1.5px solid #16a34a;border-radius:14px;padding:10px;text-align:center;font-size:12px;color:#166534;margin-top:8px;">✅ <b>Masalah terpecahkan</b> — Sesi obrolan telah berakhir.</div>`
       : `<div style="display:flex;align-items:center;gap:6px;padding-top:8px;border-top:2px dashed #5a2d0c;margin-top:8px;"><input type="text" id="ch-reply-input" placeholder="Ketik pesan obrolan..." style="flex:1;padding:10px 12px;border:2px solid #5a2d0c;border-radius:99px;font-size:12.5px;background:#fff;color:#2d1606;font-family:inherit;"><button id="ch-send-reply" style="width:40px;height:40px;border-radius:50%;background:#16a34a;color:#fff;border:2px solid #5a2d0c;font-size:15px;font-weight:900;cursor:pointer;flex-shrink:0;">➤</button><button id="ch-mark-done" style="height:40px;padding:0 10px;border-radius:99px;background:#5a2d0c;color:#fef7dc;border:2px solid #5a2d0c;font-size:11px;font-weight:900;cursor:pointer;flex-shrink:0;">Selesai</button></div>`;
-    wrap.innerHTML = `<div class="ch-box" style="display:flex;flex-direction:column;padding:14px;"><div class="ch-top" style="margin-bottom:8px;"><button class="ch-back" id="ch-back-home">←</button><div style="display:flex;align-items:center;gap:8px;"><img src="logo.jpg" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #5a2d0c;object-fit:cover;"><div><div style="font-weight:900;font-size:13.5px;line-height:1.1;">Obrolan Crea'z</div><div style="font-size:10px;color:#15803d;font-weight:800;">${tiket.ownerTyping ? "✍️ Sedang mengetik..." : "● Online • Live Chat"}</div></div></div><button class="ch-close" id="ch-x">✕</button></div><div id="ch-chat-scroll" style="background:#f5ebd1;border:1.5px solid #e0cfa8;border-radius:14px;padding:10px;max-height:52vh;overflow-y:auto;">${listHTML}${typingHTML}</div>${penutupHTML}</div>`;
+    wrap.innerHTML = `<div class="ch-box" style="display:flex;flex-direction:column;padding:14px;"><div class="ch-top" style="margin-bottom:8px;"><button class="ch-back" id="ch-back-home">←</button><div style="display:flex;align-items:center;gap:8px;"><img src="logo.jpg" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #5a2d0c;object-fit:cover;"><div><div style="font-weight:900;font-size:13.5px;line-height:1.1;">Obrolan Crea'z</div><div style="font-size:10px;color:#15803d;font-weight:800;">${(Date.now() - (Number(tiket.ownerTyping) || 0) < 4000) ? "✍️ Sedang mengetik..." : "● Online • Live Chat"}</div></div></div><button class="ch-close" id="ch-x">✕</button></div><div id="ch-chat-scroll" style="background:#f5ebd1;border:1.5px solid #e0cfa8;border-radius:14px;padding:10px;max-height:52vh;overflow-y:auto;">${listHTML}${typingHTML}</div>${penutupHTML}</div>`;
     const sc = document.getElementById("ch-chat-scroll"); if (sc) sc.scrollTop = sc.scrollHeight;
     if (window._creazChatPoll) clearInterval(window._creazChatPoll);
-    let lastHash = JSON.stringify({ m: msgs.length, t: !!tiket.ownerTyping, s: tiket.status });
+    let lastHash = JSON.stringify({ m: msgs.length, t: (Date.now() - (Number(tiket.ownerTyping) || 0) < 4000), s: tiket.status });
     window._creazChatPoll = setInterval(async () => {
       if (!document.getElementById("creaz-help-modal")) { clearInterval(window._creazChatPoll); return; }
       try {
         const r = await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json?t=${Date.now()}`, { cache: "no-store" });
         const d = await r.json(); if (!d || !d.messages) return;
         const mArr = Array.isArray(d.messages) ? d.messages : Object.values(d.messages);
-        const hNow = JSON.stringify({ m: mArr.length, t: !!d.ownerTyping, s: d.status });
+        const hNow = JSON.stringify({ m: mArr.length, t: (Date.now() - (Number(d.ownerTyping) || 0) < 4000), s: d.status });
         if (hNow !== lastHash) { clearInterval(window._creazChatPoll); bukaDetailTiket(ticketId); }
       } catch (e) {}
     }, 2500);
@@ -94,12 +94,12 @@ window.CREAZ_HELP = (function () {
       const inp = document.getElementById("ch-problem-text"), teks = inp.value.trim(); if (!teks) return;
       const btn = document.getElementById("ch-submit-problem"); btn.disabled = true; inp.disabled = true;
       const ticketId = "tk_" + Date.now() + "_" + Math.floor(Math.random() * 999), nowStr = waktuChat();
-      const tiketAwal = { id: ticketId, status: "open", ownerTyping: true, createdAt: nowStr, updatedAt: Date.now(), messages: [{ sender: "user", text: teks, time: nowStr }] };
+      const tiketAwal = { id: ticketId, status: "open", ownerTyping: Date.now(), createdAt: nowStr, updatedAt: Date.now(), messages: [{ sender: "user", text: teks, time: nowStr }] };
       await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(tiketAwal) });
       saveMyId(ticketId); pangkasTiketLama(); bukaDetailTiket(ticketId);
       setTimeout(async () => {
         const balasan = [{ sender: "user", text: teks, time: nowStr }, { sender: "store", label: "Keripik Crea'z", text: buatBalasanOtomatis(teks), time: waktuChat() }];
-        await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: balasan, ownerTyping: false, updatedAt: Date.now() }) });
+        await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: balasan, ownerTyping: 0, updatedAt: Date.now() }) });
       }, 1500);
     };
     document.getElementById("ch-submit-problem").onclick = kirimAwal;
