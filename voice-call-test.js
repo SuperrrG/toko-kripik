@@ -100,7 +100,7 @@ window.CREAZ_CALL = (function () {
     connectedAt = 0; activeTicketId = null; isCallerRole = false;
     tutupUI();
     try { await fetch(`${FB_URL}/live_call.json`, { method: "DELETE" }); } catch (e) {}
-    if (catatOlehPemanggil && tkSimpan) await catatBekasPanggilan(tkSimpan, durasi);
+    if (catatOlehPemanggil) await catatBekasPanggilan(tkSimpan, durasi);
   }
   function tampilLayarPanggilan(judul, statusTeks, modeIncoming) {
     let box = document.getElementById("creaz-call-box");
@@ -156,7 +156,7 @@ window.CREAZ_CALL = (function () {
           const dur = connectedAt > 0 ? Math.max(1, Math.floor((Date.now() - connectedAt) / 1000)) : 0;
           const tkS = activeTicketId; connectedAt = 0; activeTicketId = null; isCallerRole = false;
           tutupUI();
-          if (tkS) await catatBekasPanggilan(tkS, dur);
+          await catatBekasPanggilan(tkS, dur);
           return;
         }
         if (data.status === "delivered_ringing" && !data.answer) {
