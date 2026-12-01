@@ -1,6 +1,14 @@
 window.CREAZ_CALL = (function () {
   const FB_URL = "https://" + "creaz-visitor-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const ICE_CFG = { iceServers: [{ urls: "stun:://google.com" }, { urls: "stun:://google.com" }] };
+  const ICE_CFG = {
+    iceServers: [
+      { urls: "stun:://google.com" },
+      { urls: "stun:://google.com" },
+      { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
+    ]
+  };
   let pc = null, localStream = null, remoteAudio = null, pollTimer = null, ringTimer = null, isMuted = false;
 
   function bunyiDering(masuk) {
@@ -77,7 +85,14 @@ window.CREAZ_CALL = (function () {
     remoteAudio = document.createElement("audio");
     remoteAudio.autoplay = true;
     document.body.appendChild(remoteAudio);
-    pc.ontrack = e => { if (e.streams && e.streams[0]) remoteAudio.srcObject = e.streams[0]; };
+    pc.ontrack = e => { if (e.streams && e.streams[0]) { remoteAudio.srcObject = e.streams[0]; remoteAudio.play().catch(()=>{}); } };
+    pc.onconnectionstatechange = () => {
+      const stEl = document.getElementById("cc-status");
+      if (!stEl) return;
+      if (pc.connectionState === "connected") stEl.innerText = "🟢 Suara Tersambung Aktif!";
+      else if (pc.connectionState === "connecting") stEl.innerText = "🟡 Menghubungkan jalur suara...";
+      else if (pc.connectionState === "failed") stEl.innerText = "🔴 Gagal tembus firewall jaringan";
+    };
     pc.onicecandidate = async e => {
       if (e.candidate) {
         await fetch(`${FB_URL}/live_call/${role}Candidates.json`, {
