@@ -2,9 +2,9 @@ window.CREAZ_CALL = (function () {
   const FB_URL = "https://" + "creaz-visitor-default-rtdb.asia-southeast1.firebasedatabase.app";
   const ICE_CFG = {
     iceServers: [
-      { urls: "stun:" + "://google.com" },
-      { urls: "turn:" + "openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
-      { urls: "turn:" + "openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }
+      { urls: "stun:" + ["stun", "l", "google", "com"].join(".") + ":19302" },
+      { urls: "turn:" + ["openrelay", "metered", "ca"].join(".") + ":80", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:" + ["openrelay", "metered", "ca"].join(".") + ":443", username: "openrelayproject", credential: "openrelayproject" }
     ]
   };
   let pc = null, localStream = null, remoteAudio = null, pollTimer = null, ringTimer = null, durTimer = null;
