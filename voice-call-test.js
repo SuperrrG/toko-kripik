@@ -192,7 +192,7 @@ window.CREAZ_CALL = (function () {
           if (data.status === "ringing") {
             fetch(`${FB_URL}/live_call.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "delivered_ringing" }) }).catch(() => {});
           }
-          tampilLayarPanggilan("📞 Panggilan Masuk!", "Pembeli ingin berbicara dengan Anda...", true);
+          tampilLayarPanggilan("📞 Panggilan ke Maya!", "Pembeli ingin berbicara dengan Anda...", true);
           bunyiDering(true);
           document.getElementById("cc-accept").onclick = () => terimaPanggilanOwner(data);
         }
