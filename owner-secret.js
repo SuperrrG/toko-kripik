@@ -312,6 +312,7 @@
 
     const verifikasiPin = () => {
       if (inp.value.trim() === OWNER_PIN) {
+        try { const ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
         wrap.remove();
         jalankanDenganLoading("👑 Membuka Ruang Rahasia Owner...", 1300, () => {
           pesanAlert("Selamat Datang Owner! Akses ruang rahasia berhasil dibuka.", "Owner Sukses Masuk", "👑");

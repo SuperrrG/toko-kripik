@@ -127,6 +127,10 @@ window.CREAZ_CALL = (function () {
         const res = await fetch(`${FB_URL}/live_call.json?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
         if (!data) { tutupUI(); return; }
+        if (data.status === "delivered_ringing" && !data.answer) {
+          const stEl = document.getElementById("cc-status");
+          if (stEl) stEl.innerText = "🔔 Berdering di HP Owner...";
+        }
         if (data.answer && !pc.currentRemoteDescription) {
           stopDering();
           const stEl = document.getElementById("cc-status");
@@ -184,7 +188,10 @@ window.CREAZ_CALL = (function () {
       try {
         const res = await fetch(`${FB_URL}/live_call.json?t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
-        if (data && data.status === "ringing" && (Date.now() - (data.createdAt || 0) < 45000)) {
+        if (data && (data.status === "ringing" || data.status === "delivered_ringing") && (Date.now() - (data.createdAt || 0) < 45000)) {
+          if (data.status === "ringing") {
+            fetch(`${FB_URL}/live_call.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "delivered_ringing" }) }).catch(() => {});
+          }
           tampilLayarPanggilan("📞 Panggilan Masuk!", "Pembeli ingin berbicara dengan Anda...", true);
           bunyiDering(true);
           document.getElementById("cc-accept").onclick = () => terimaPanggilanOwner(data);
