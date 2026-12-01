@@ -8,6 +8,22 @@ window.CREAZ_HELP = (function () {
     { q: "Bagaimana cara membagikan QR Code katalog?", a: "Ketuk logo profil 'Keripik Crea'z' di pojok kiri atas, lalu pilih '📲 Tampilkan QR Code Katalog'." }
   ];
   const QUICK_CHATS = ["Cara pesan & pilih tanggal pengiriman", "Syarat mendapatkan Diskon 20%", "Cek stok & jadwal produksi terbaru"];
+  function mulaiPantauStatusCall() {
+    if (window._creazCallStatePoll) clearInterval(window._creazCallStatePoll);
+    const cek = async () => {
+      if (!document.getElementById("creaz-help-modal")) { clearInterval(window._creazCallStatePoll); return; }
+      try {
+        const r = await fetch(`${FB_URL}/public_settings/call_enabled.json?t=${Date.now()}`, { cache: "no-store" });
+        const val = await r.json();
+        window._creazCallEnabled = (val === false) ? false : true;
+        document.querySelectorAll(".ch-call-btn").forEach(b => {
+          b.style.display = window._creazCallEnabled ? "inline-flex" : "none";
+        });
+      } catch (e) {}
+    };
+    cek();
+    window._creazCallStatePoll = setInterval(cek, 2000);
+  }
   function waktuChat() { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${p(d.getHours())}:${p(d.getMinutes())} WIB`; }
   function tanggalChip() { const d = new Date(), bln = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"]; return `${String(d.getDate()).padStart(2, "0")} ${bln[d.getMonth()]}`; }
   function buatBalasanOtomatis(teks) {
@@ -31,7 +47,7 @@ window.CREAZ_HELP = (function () {
   }
   const VERIFIED_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" style="vertical-align:middle;flex-shrink:0;"><circle cx="12" cy="12" r="10" fill="#16a34a"/><path d="M8 12.3l2.7 2.7L16.5 9.2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   function headerMayaHTML(subText, showAkhiri) {
-    return `<div style="display:flex;align-items:center;justify-content:space-between;background:#5a2d0c;color:#fef7dc;padding:11px 14px;border-radius:18px 18px 0 0;"><div style="display:flex;align-items:center;gap:10px;"><button id="ch-back-home" style="background:none;border:none;color:#fef7dc;font-size:19px;font-weight:900;cursor:pointer;padding:0 4px;">←</button><div><div style="display:flex;align-items:center;gap:5px;font-weight:900;font-size:15.5px;line-height:1.1;"><span>M.A.Y</span>${VERIFIED_SVG}</div><div style="font-size:11px;color:#86efac;font-weight:700;margin-top:2px;">${subText}</div></div></div><div style="display:flex;align-items:center;gap:7px;"><button type="button" class="ch-call-btn" onclick="window.CREAZ_CALL && window.CREAZ_CALL.mulaiPanggilanPembeli()" title="Telepon Suara" style="width:32px;height:32px;border-radius:50%;background:#16a34a;color:#fff;border:1.5px solid #fef7dc;font-size:14px;cursor:pointer;display:${window._creazCallEnabled === false ? "none" : "inline-flex"};align-items:center;justify-content:center;">📞</button>${showAkhiri ? `<button id="ch-mark-done" style="background:rgba(22,163,74,0.2);color:#86efac;border:1.5px solid #22c55e;border-radius:99px;padding:5px 13px;font-size:11.5px;font-weight:800;cursor:pointer;">Akhiri</button>` : ``}<button id="ch-x" style="background:rgba(255,255,255,0.14);color:#fef7dc;border:none;border-radius:50%;width:28px;height:28px;font-weight:900;cursor:pointer;">✕</button></div></div>`;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;background:#5a2d0c;color:#fef7dc;padding:11px 14px;border-radius:18px 18px 0 0;"><div style="display:flex;align-items:center;gap:10px;"><button id="ch-back-home" style="background:none;border:none;color:#fef7dc;font-size:19px;font-weight:900;cursor:pointer;padding:0 4px;">←</button><div><div style="display:flex;align-items:center;gap:5px;font-weight:900;font-size:15.5px;line-height:1.1;"><span>M.A.Y</span>${VERIFIED_SVG}</div><div id="ch-maya-sub" style="font-size:11px;color:#86efac;font-weight:700;margin-top:2px;">${subText}</div></div></div><div style="display:flex;align-items:center;gap:7px;"><button type="button" class="ch-call-btn" onclick="window.CREAZ_CALL && window.CREAZ_CALL.mulaiPanggilanPembeli()" title="Telepon Suara" style="width:32px;height:32px;border-radius:50%;background:#16a34a;color:#fff;border:1.5px solid #fef7dc;font-size:14px;cursor:pointer;display:${window._creazCallEnabled === false ? "none" : "inline-flex"};align-items:center;justify-content:center;">📞</button>${showAkhiri ? `<button id="ch-mark-done" style="background:rgba(22,163,74,0.2);color:#86efac;border:1.5px solid #22c55e;border-radius:99px;padding:5px 13px;font-size:11.5px;font-weight:800;cursor:pointer;">Akhiri</button>` : ``}<button id="ch-x" style="background:rgba(255,255,255,0.14);color:#fef7dc;border:none;border-radius:50%;width:28px;height:28px;font-weight:900;cursor:pointer;">✕</button></div></div>`;
   }
   function quickChatBoxHTML() {
     return `<div style="margin:10px 0 6px;border:1.5px solid #5a2d0c;border-radius:14px;overflow:hidden;background:#fff;"><div id="ch-qc-toggle" style="background:#f4be2c;color:#5a2d0c;padding:9px 12px;font-weight:900;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;"><span>💬 Quick Chat</span><span id="ch-qc-arrow">⌃</span></div><div id="ch-qc-body" style="padding:4px 10px;">${QUICK_CHATS.map(q => `<button type="button" class="ch-qc-item" data-q="${q}" style="width:100%;background:none;border:none;border-bottom:1px dashed #e6dec8;padding:9px 4px;text-align:left;font-size:12px;font-weight:800;color:#15803d;display:flex;align-items:center;gap:8px;cursor:pointer;font-family:inherit;"><span>💬</span><span>${q}</span></button>`).join("")}</div></div>`;
@@ -55,32 +71,42 @@ window.CREAZ_HELP = (function () {
     const footerHTML = closed
       ? `<div style="background:#f0fdf4;border-top:1.5px solid #16a34a;padding:11px;text-align:center;font-size:12px;color:#166534;border-radius:0 0 18px 18px;">✅ <b>Sesi diakhiri</b> — Terima kasih telah menghubungi M.A.Y.</div>`
       : `<div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fef7dc;border-top:1.5px solid #e0cfa8;border-radius:0 0 18px 18px;"><input type="text" id="ch-reply-input" placeholder="Ketik pesan..." style="flex:1;padding:10px 14px;border:1.5px solid #5a2d0c;border-radius:99px;font-size:12.5px;background:#fff;color:#2d1606;font-family:inherit;"><button id="ch-send-reply" style="width:38px;height:38px;border-radius:50%;background:#16a34a;color:#fff;border:1.5px solid #5a2d0c;font-size:15px;font-weight:900;cursor:pointer;flex-shrink:0;">➤</button></div>`;
-    wrap.innerHTML = `<div class="ch-box" style="padding:0;display:flex;flex-direction:column;overflow:hidden;">${headerMayaHTML(isTyping ? "Sedang mengetik..." : "Aktif", !closed)}<div id="ch-chat-scroll" style="background:#f7efd8;padding:12px;max-height:56vh;overflow-y:auto;"><div style="text-align:center;margin-bottom:12px;"><span style="background:rgba(90,45,12,0.12);color:#5a2d0c;font-size:10.5px;font-weight:800;padding:3px 11px;border-radius:99px;">${tiket.dateChip || tanggalChip()}</span></div>${listHTML}${!closed ? quickChatBoxHTML() : ""}${typingHTML}</div>${footerHTML}</div>`;
+    wrap.innerHTML = `<div class="ch-box" style="padding:0;display:flex;flex-direction:column;overflow:hidden;">${headerMayaHTML(isTyping ? "Sedang mengetik..." : "Aktif", !closed)}<div id="ch-chat-scroll" style="background:#f7efd8;padding:12px;max-height:56vh;overflow-y:auto;"><div style="text-align:center;margin-bottom:12px;"><span style="background:rgba(90,45,12,0.12);color:#5a2d0c;font-size:10.5px;font-weight:800;padding:3px 11px;border-radius:99px;">${tiket.dateChip || tanggalChip()}</span></div><div id="ch-msgs-inner">${listHTML}</div>${!closed ? quickChatBoxHTML() : ""}<div id="ch-typing-slot">${typingHTML}</div></div>${footerHTML}</div>`;
     const sc = document.getElementById("ch-chat-scroll"); if (sc) sc.scrollTop = sc.scrollHeight;
     const qcTog = document.getElementById("ch-qc-toggle");
     if (qcTog) qcTog.onclick = () => { const b = document.getElementById("ch-qc-body"), a = document.getElementById("ch-qc-arrow"); const hide = b.style.display === "none"; b.style.display = hide ? "block" : "none"; a.innerText = hide ? "⌃" : "⌄"; };
+    mulaiPantauStatusCall();
     if (window._creazChatPoll) clearInterval(window._creazChatPoll);
-    let lastHash = JSON.stringify({ m: msgs.length, t: isTyping, s: tiket.status });
+    let lastCount = msgs.length, lastTyp = isTyping, lastSt = tiket.status;
     window._creazChatPoll = setInterval(async () => {
       if (!document.getElementById("creaz-help-modal")) { clearInterval(window._creazChatPoll); return; }
       try {
         const r = await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json?t=${Date.now()}`, { cache: "no-store" });
         const d = await r.json(); if (!d || !d.messages) return;
         const mArr = Array.isArray(d.messages) ? d.messages : Object.values(d.messages);
-        const hNow = JSON.stringify({ m: mArr.length, t: (Date.now() - (Number(d.ownerTyping) || 0) < 4000), s: d.status });
-        if (hNow !== lastHash) {
-          clearInterval(window._creazChatPoll);
-          const scEl = document.getElementById("ch-chat-scroll");
-          if (scEl && !document.getElementById("may-sync-pill")) {
-            const pill = document.createElement("div"); pill.id = "may-sync-pill";
-            pill.style.cssText = "text-align:center;margin:6px 0;";
-            pill.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #16a34a;border-radius:99px;padding:4px 12px;font-size:10.5px;font-weight:900;color:#15803d;box-shadow:0 2px 6px rgba(0,0,0,.08);"><span>M.A.Y</span><span class="may-wave-bar" style="height:10px;"></span><span class="may-wave-bar" style="height:10px;"></span><span class="may-wave-bar" style="height:10px;"></span></span>`;
-            scEl.appendChild(pill); scEl.scrollTop = scEl.scrollHeight;
-            setTimeout(() => bukaDetailTiket(ticketId), 420);
-          } else { bukaDetailTiket(ticketId); }
+        const typNow = (d.status !== "resolved") && (Date.now() - (Number(d.ownerTyping) || 0) < 4000);
+        if (d.status !== lastSt) { clearInterval(window._creazChatPoll); bukaDetailTiket(ticketId); return; }
+        if (mArr.length !== lastCount) {
+          lastCount = mArr.length;
+          const inner = document.getElementById("ch-msgs-inner");
+          if (inner) {
+            inner.innerHTML = mArr.map(m => m.sender === "call_log"
+              ? `<div style="text-align:center;margin:10px 0;"><span style="display:inline-block;background:#fff;border:1.5px solid #5a2d0c;color:#5a2d0c;font-size:11.5px;font-weight:800;padding:5px 13px;border-radius:99px;box-shadow:0 2px 0 rgba(90,45,12,.12);">${m.text} • <span style="color:#8c5228;font-weight:700;">${m.time || ""}</span></span></div>`
+              : m.sender === "store"
+              ? `<div style="margin-bottom:12px;"><div style="font-weight:900;font-size:11.5px;color:#5a2d0c;margin:0 0 4px 4px;display:flex;align-items:center;gap:4px;"><span>M.A.Y</span>${VERIFIED_SVG}</div><div style="max-width:85%;background:#fff;border:1.5px solid #d6c7a1;border-radius:16px 16px 16px 4px;padding:10px 13px;box-shadow:0 2px 4px rgba(90,45,12,.08);"><div style="font-size:12.5px;line-height:1.5;color:#2d1606;white-space:pre-line;">${m.text}</div><div style="font-size:10px;color:#8c5228;text-align:right;margin-top:5px;">${m.time || ""}</div></div></div>`
+              : `<div style="display:flex;justify-content:flex-end;margin-bottom:12px;"><div style="max-width:82%;background:#f4be2c;border:1.5px solid #5a2d0c;border-radius:16px 16px 4px 16px;padding:10px 13px;box-shadow:0 2px 0 rgba(90,45,12,.15);"><div style="font-size:12.5px;line-height:1.45;color:#2d1606;font-weight:700;white-space:pre-line;">${m.text}</div><div style="font-size:10px;color:#5a2d0c;text-align:right;margin-top:5px;">${m.time || ""}</div></div></div>`).join("");
+            const scEl = document.getElementById("ch-chat-scroll"); if (scEl) scEl.scrollTop = scEl.scrollHeight;
+          }
+        }
+        if (typNow !== lastTyp) {
+          lastTyp = typNow;
+          const slot = document.getElementById("ch-typing-slot"), sub = document.getElementById("ch-maya-sub");
+          if (slot) slot.innerHTML = typNow ? `<div style="display:inline-flex;align-items:center;background:#fff;border:1.5px solid #d6c7a1;border-radius:16px;padding:10px 14px;margin-bottom:8px;"><span class="wa-dot"></span><span class="wa-dot"></span><span class="wa-dot"></span></div>` : "";
+          if (sub) sub.innerText = typNow ? "Sedang mengetik..." : "Aktif";
+          const scEl = document.getElementById("ch-chat-scroll"); if (scEl && typNow) scEl.scrollTop = scEl.scrollHeight;
         }
       } catch (e) {}
-    }, 2500);
+    }, 2000);
     document.getElementById("ch-x").onclick = () => { clearInterval(window._creazChatPoll); wrap.remove(); };
     document.getElementById("ch-back-home").onclick = () => { clearInterval(window._creazChatPoll); bukaPusatBantuan(); };
     if (!closed) {
@@ -111,6 +137,9 @@ window.CREAZ_HELP = (function () {
     injectStyle();
     let wrap = document.getElementById("creaz-help-modal");
     if (!wrap) { wrap = document.createElement("div"); wrap.id = "creaz-help-modal"; wrap.className = "ch-overlay"; document.body.appendChild(wrap); }
+    wrap.innerHTML = `<div class="ch-box" style="text-align:center;padding:32px 20px;"><div style="display:inline-flex;align-items:center;justify-content:center;height:24px;margin-bottom:10px;"><span class="may-wave-bar"></span><span class="may-wave-bar"></span><span class="may-wave-bar"></span><span class="may-wave-bar"></span><span class="may-wave-bar"></span></div><div style="font-weight:900;font-size:13.5px;color:#5a2d0c;letter-spacing:.4px;">M.A.Y • Membuka Ruang Obrolan...</div></div>`;
+    setTimeout(() => {
+    if (!document.getElementById("creaz-help-modal")) return;
     wrap.innerHTML = `<div class="ch-box" style="padding:0;display:flex;flex-direction:column;overflow:hidden;">${headerMayaHTML("Aktif", false)}<div style="background:#f7efd8;padding:12px;min-height:240px;max-height:56vh;overflow-y:auto;"><div style="text-align:center;margin-bottom:12px;"><span style="background:rgba(90,45,12,0.12);color:#5a2d0c;font-size:10.5px;font-weight:800;padding:3px 11px;border-radius:99px;">${tanggalChip()}</span></div><div style="margin-bottom:10px;"><div style="font-weight:900;font-size:11.5px;color:#5a2d0c;margin:0 0 4px 4px;display:flex;align-items:center;gap:4px;"><span>M.A.Y</span>${VERIFIED_SVG}</div><div style="max-width:85%;background:#fff;border:1.5px solid #d6c7a1;border-radius:16px 16px 16px 4px;padding:10px 13px;"><div style="font-size:12.5px;line-height:1.5;color:#2d1606;">Halo Kak! 👋 Aku <b>M.A.Y</b>, asisten Keripik Crea'z. Pilih topik di Quick Chat atau langsung tulis pertanyaanmu di bawah ya!</div><div style="font-size:10px;color:#8c5228;text-align:right;margin-top:5px;">${waktuChat()}</div></div></div>${quickChatBoxHTML()}</div><div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fef7dc;border-top:1.5px solid #e0cfa8;"><input type="text" id="ch-problem-text" placeholder="Ketik pesan..." style="flex:1;padding:10px 14px;border:1.5px solid #5a2d0c;border-radius:99px;font-size:12.5px;background:#fff;color:#2d1606;font-family:inherit;"><button id="ch-submit-problem" style="width:38px;height:38px;border-radius:50%;background:#16a34a;color:#fff;border:1.5px solid #5a2d0c;font-size:15px;font-weight:900;cursor:pointer;flex-shrink:0;">➤</button></div></div>`;
     document.getElementById("ch-x").onclick = () => wrap.remove(); document.getElementById("ch-back-home").onclick = bukaPusatBantuan;
     const qcTog = document.getElementById("ch-qc-toggle");
@@ -130,6 +159,8 @@ window.CREAZ_HELP = (function () {
     document.getElementById("ch-submit-problem").onclick = () => mulaiDenganTeks(document.getElementById("ch-problem-text").value.trim());
     document.getElementById("ch-problem-text").onkeydown = e => { if (e.key === "Enter") mulaiDenganTeks(document.getElementById("ch-problem-text").value.trim()); };
     wrap.querySelectorAll(".ch-qc-item").forEach(b => { b.onclick = () => mulaiDenganTeks(b.dataset.q); });
+    mulaiPantauStatusCall();
+    }, 700);
   }
   async function bukaPusatBantuan() {
     injectStyle();
