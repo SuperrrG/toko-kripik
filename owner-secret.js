@@ -274,7 +274,24 @@
             }).catch(() => {});
           };
         });
-        box.querySelectorAll(".owner-send-rep").forEach(b=>b.onclick=async()=>{const id=b.dataset.tk,txt=(document.getElementById("rep-"+id)?.value||"").trim();if(!txt)return;const cur=obj[id],old=Array.isArray(cur.messages)?cur.messages:Object.values(cur.messages||{}),d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${id}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:old.concat([{sender:"store",label:"Umpan Balik Crea'z",text:txt,time:tStr}]).slice(-30),status:"open",updatedAt:Date.now()})});async function initToggleCallOwner() {
+        box.querySelectorAll("input[id^='rep-']").forEach(inp => {
+          let oTmr = null;
+          const sendOwnerTyp = (val) => {
+            const tkId = inp.id.replace("rep-", "");
+            fetch(`${fbUrl}/feedback_tickets/${tkId}.json`, {
+              method: "PATCH", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ownerTyping: val })
+            }).catch(() => {});
+          };
+          inp.oninput = () => {
+            clearTimeout(oTmr);
+            if (!inp.value.trim()) { sendOwnerTyp(0); return; }
+            sendOwnerTyp(Date.now());
+            oTmr = setTimeout(() => sendOwnerTyp(0), 3000);
+          };
+          inp.onblur = () => { clearTimeout(oTmr); sendOwnerTyp(0); };
+        });
+        box.querySelectorAll(".owner-send-rep").forEach(b=>b.onclick=async()=>{const id=b.dataset.tk,txt=(document.getElementById("rep-"+id)?.value||"").trim();if(!txt)return;const cur=obj[id],old=Array.isArray(cur.messages)?cur.messages:Object.values(cur.messages||{}),d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${id}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:old.concat([{sender:"store",label:"Umpan Balik Crea'z",text:txt,time:tStr}]).slice(-30),status:"open",ownerTyping:0,updatedAt:Date.now()})});async function initToggleCallOwner() {
       const btn = document.getElementById("owner-toggle-call-btn"), txt = document.getElementById("owner-call-status-txt"), fbUrl = getFirebaseUrl();
       if (!btn || !txt || !fbUrl) return;
       let aktif = true;
@@ -406,7 +423,7 @@
     }
     initToggleCallOwner();
     muatUmpanBalikOwner();
-    }, 3000);
+    }, 1500);
     document.getElementById("owner-clear-btn").onclick = () => {
       if (confirm("Hapus riwayat pengunjung lokal di perangkat ini?")) {
         localStorage.removeItem(LS_LOG_KEY);

@@ -61,7 +61,7 @@ window.CREAZ_HELP = (function () {
     try { const res = await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json?t=${Date.now()}`, { cache: "no-store" }); tiket = await res.json(); } catch (e) {}
     if (!tiket || !tiket.messages) { bukaPusatBantuan(); return; }
     const msgs = Array.isArray(tiket.messages) ? tiket.messages : Object.values(tiket.messages), closed = tiket.status === "resolved";
-    const isTyping = !closed && (Date.now() - (Number(tiket.ownerTyping) || 0) < 4000);
+    const isTyping = !closed && (Date.now() - (Number(tiket.ownerTyping) || 0) < 6000);
     const listHTML = msgs.map(m => m.sender === "call_log"
       ? `<div style="text-align:center;margin:10px 0;"><span style="display:inline-block;background:#fff;border:1.5px solid #5a2d0c;color:#5a2d0c;font-size:11.5px;font-weight:800;padding:5px 13px;border-radius:99px;box-shadow:0 2px 0 rgba(90,45,12,.12);">${m.text} • <span style="color:#8c5228;font-weight:700;">${m.time || ""}</span></span></div>`
       : m.sender === "store"
@@ -84,7 +84,7 @@ window.CREAZ_HELP = (function () {
         const r = await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json?t=${Date.now()}`, { cache: "no-store" });
         const d = await r.json(); if (!d || !d.messages) return;
         const mArr = Array.isArray(d.messages) ? d.messages : Object.values(d.messages);
-        const typNow = (d.status !== "resolved") && (Date.now() - (Number(d.ownerTyping) || 0) < 4000);
+        const typNow = (d.status !== "resolved") && (Date.now() - (Number(d.ownerTyping) || 0) < 6000);
         if (d.status !== lastSt) { clearInterval(window._creazChatPoll); bukaDetailTiket(ticketId); return; }
         if (mArr.length !== lastCount) {
           lastCount = mArr.length;
@@ -106,7 +106,7 @@ window.CREAZ_HELP = (function () {
           const scEl = document.getElementById("ch-chat-scroll"); if (scEl && typNow) scEl.scrollTop = scEl.scrollHeight;
         }
       } catch (e) {}
-    }, 2000);
+    }, 1500);
     document.getElementById("ch-x").onclick = () => { clearInterval(window._creazChatPoll); wrap.remove(); };
     document.getElementById("ch-back-home").onclick = () => { clearInterval(window._creazChatPoll); bukaPusatBantuan(); };
     if (!closed) {
