@@ -8,6 +8,34 @@ window.CREAZ_HELP = (function () {
     { q: "Bagaimana cara membagikan QR Code katalog?", a: "Ketuk logo profil 'Keripik Crea'z' di pojok kiri atas, lalu pilih '📲 Tampilkan QR Code Katalog'." }
   ];
   const QUICK_CHATS = ["Cara pesan & pilih tanggal pengiriman", "Syarat mendapatkan Diskon 20%", "Cek stok & jadwal produksi terbaru"];
+  function tampilLoadingSuperGM(labelTeks, durasiMs, selesaiCb) {
+    injectStyle();
+    let ov = document.getElementById("creaz-sgm-loader");
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "creaz-sgm-loader";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(45,22,6,.82);backdrop-filter:blur(5px);z-index:999995;display:flex;align-items:center;justify-content:center;padding:16px;";
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = `<div style="background:#fef7dc;border:3px solid #5a2d0c;border-radius:24px;box-shadow:0 10px 0 #5a2d0c;padding:24px 22px;text-align:center;max-width:320px;width:100%;">
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;">
+        <div class="sgm-badge-sg"><span>⚡</span><span>SuperG</span></div>
+        <div style="display:inline-flex;align-items:center;height:18px;"><span class="may-wave-bar"></span><span class="may-wave-bar"></span><span class="may-wave-bar"></span></div>
+        <div class="sgm-badge-may"><span>M.A.Y</span>${VERIFIED_SVG}</div>
+      </div>
+      <div style="font-weight:900;font-size:13px;color:#5a2d0c;">${labelTeks}</div>
+      <div style="font-size:11px;color:#8c5228;font-weight:700;margin-top:3px;">Sistem Bantuan &amp; Obrolan Terpadu</div>
+    </div>`;
+    setTimeout(() => {
+      if (ov) ov.remove();
+      if (typeof selesaiCb === "function") selesaiCb();
+    }, durasiMs);
+  }
+  function tutupDenganLoadingSuperGM(wrapEl) {
+    if (window._creazChatPoll) clearInterval(window._creazChatPoll);
+    if (window._creazCallStatePoll) clearInterval(window._creazCallStatePoll);
+    if (wrapEl) wrapEl.remove();
+    tampilLoadingSuperGM("Menutup Ruang Obrolan...", 550);
+  }
   function mulaiPantauStatusCall() {
     if (window._creazCallStatePoll) clearInterval(window._creazCallStatePoll);
     const cek = async () => {
@@ -39,7 +67,7 @@ window.CREAZ_HELP = (function () {
   function injectStyle() {
     if (document.getElementById("creaz-help-style")) return;
     const st = document.createElement("style"); st.id = "creaz-help-style";
-    st.textContent = `.ch-overlay{position:fixed;inset:0;background:rgba(45,22,6,.75);backdrop-filter:blur(4px);z-index:99990;display:flex;align-items:center;justify-content:center;padding:12px}.ch-box{width:100%;max-width:420px;max-height:90vh;overflow-y:auto;background:#fef7dc;border:3px solid #5a2d0c;border-radius:22px;box-shadow:0 10px 0 #5a2d0c;padding:16px;color:#5a2d0c;box-sizing:border-box;text-align:left}.ch-top{display:flex;align-items:center;justify-content:space-between;border-bottom:2px dashed #5a2d0c;padding-bottom:10px;margin-bottom:12px}.ch-back,.ch-close{background:#fff;color:#5a2d0c;border:2px solid #5a2d0c;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.ch-close{background:#fee2e2;color:#b91c1c}.ch-faq-item{background:#fff;border:1.5px solid #5a2d0c;border-radius:12px;margin-bottom:8px;overflow:hidden}.ch-faq-q{width:100%;background:none;border:none;padding:11px 12px;text-align:left;font-weight:800;font-size:12.5px;color:#5a2d0c;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-family:inherit}.ch-faq-a{display:none;padding:8px 12px 11px;font-size:12px;color:#7c4722;line-height:1.5;border-top:1px dashed #e6dec8}.ch-faq-item.open .ch-faq-a{display:block}.ch-btn{width:100%;background:#f4be2c;color:#5a2d0c;border:2px solid #5a2d0c;border-radius:14px;padding:11px 14px;font-weight:900;font-size:13px;box-shadow:0 3px 0 #5a2d0c;cursor:pointer;font-family:inherit}.ch-btn.dark{background:#5a2d0c;color:#fef7dc}@keyframes mayWave{0%,100%{transform:scaleY(0.35);opacity:.5}50%{transform:scaleY(1);opacity:1}}.may-wave-bar{display:inline-block;width:3px;height:13px;border-radius:99px;background:linear-gradient(180deg,#16a34a,#f4be2c);margin:0 1.5px;animation:mayWave .9s infinite ease-in-out}.may-wave-bar:nth-child(2){animation-delay:.15s}.may-wave-bar:nth-child(3){animation-delay:.3s}.may-wave-bar:nth-child(4){animation-delay:.45s}.may-wave-bar:nth-child(5){animation-delay:.6s}@keyframes waTypingDot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}.wa-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#16a34a;margin:0 2px;animation:waTypingDot 1.2s infinite ease-in-out}.wa-dot:nth-child(2){animation-delay:.2s}.wa-dot:nth-child(3){animation-delay:.4s}`;
+    st.textContent = `.ch-overlay{position:fixed;inset:0;background:rgba(45,22,6,.75);backdrop-filter:blur(4px);z-index:99990;display:flex;align-items:center;justify-content:center;padding:12px}.ch-box{width:100%;max-width:420px;max-height:90vh;overflow-y:auto;background:#fef7dc;border:3px solid #5a2d0c;border-radius:22px;box-shadow:0 10px 0 #5a2d0c;padding:16px;color:#5a2d0c;box-sizing:border-box;text-align:left}.ch-top{display:flex;align-items:center;justify-content:space-between;border-bottom:2px dashed #5a2d0c;padding-bottom:10px;margin-bottom:12px}.ch-back,.ch-close{background:#fff;color:#5a2d0c;border:2px solid #5a2d0c;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.ch-close{background:#fee2e2;color:#b91c1c}.ch-faq-item{background:#fff;border:1.5px solid #5a2d0c;border-radius:12px;margin-bottom:8px;overflow:hidden}.ch-faq-q{width:100%;background:none;border:none;padding:11px 12px;text-align:left;font-weight:800;font-size:12.5px;color:#5a2d0c;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;font-family:inherit}.ch-faq-a{display:none;padding:8px 12px 11px;font-size:12px;color:#7c4722;line-height:1.5;border-top:1px dashed #e6dec8}.ch-faq-item.open .ch-faq-a{display:block}.ch-btn{width:100%;background:#f4be2c;color:#5a2d0c;border:2px solid #5a2d0c;border-radius:14px;padding:11px 14px;font-weight:900;font-size:13px;box-shadow:0 3px 0 #5a2d0c;cursor:pointer;font-family:inherit}.ch-btn.dark{background:#5a2d0c;color:#fef7dc}@keyframes sgmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}.sgm-badge-sg{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#5a2d0c,#8c4714);color:#f4be2c;border:2px solid #f4be2c;border-radius:14px;padding:7px 12px;font-weight:900;font-size:14px;letter-spacing:.5px;box-shadow:0 4px 12px rgba(90,45,12,.25);animation:sgmPulse 1.2s infinite ease-in-out}.sgm-badge-may{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#15803d,#16a34a);color:#fff;border:2px solid #bbf7d0;border-radius:14px;padding:7px 12px;font-weight:900;font-size:14px;letter-spacing:.5px;box-shadow:0 4px 12px rgba(22,163,74,.25);animation:sgmPulse 1.2s infinite ease-in-out .3s}@keyframes mayWave{0%,100%{transform:scaleY(0.35);opacity:.5}50%{transform:scaleY(1);opacity:1}}.may-wave-bar{display:inline-block;width:3px;height:13px;border-radius:99px;background:linear-gradient(180deg,#16a34a,#f4be2c);margin:0 1.5px;animation:mayWave .9s infinite ease-in-out}.may-wave-bar:nth-child(2){animation-delay:.15s}.may-wave-bar:nth-child(3){animation-delay:.3s}.may-wave-bar:nth-child(4){animation-delay:.45s}.may-wave-bar:nth-child(5){animation-delay:.6s}@keyframes waTypingDot{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}.wa-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#16a34a;margin:0 2px;animation:waTypingDot 1.2s infinite ease-in-out}.wa-dot:nth-child(2){animation-delay:.2s}.wa-dot:nth-child(3){animation-delay:.4s}`;
     document.head.appendChild(st);
   }
   async function pangkasTiketLama() {
@@ -107,7 +135,7 @@ window.CREAZ_HELP = (function () {
         }
       } catch (e) {}
     }, 1500);
-    document.getElementById("ch-x").onclick = () => { clearInterval(window._creazChatPoll); wrap.remove(); };
+    document.getElementById("ch-x").onclick = () => tutupDenganLoadingSuperGM(wrap);
     document.getElementById("ch-back-home").onclick = () => { clearInterval(window._creazChatPoll); bukaPusatBantuan(); };
     if (!closed) {
       const kirimTeks = async (val, autoBalas = false) => {
@@ -152,7 +180,7 @@ window.CREAZ_HELP = (function () {
     setTimeout(() => {
     if (!document.getElementById("creaz-help-modal")) return;
     wrap.innerHTML = `<div class="ch-box" style="padding:0;display:flex;flex-direction:column;overflow:hidden;">${headerMayaHTML("Aktif", false)}<div style="background:#f7efd8;padding:12px;min-height:240px;max-height:56vh;overflow-y:auto;"><div style="text-align:center;margin-bottom:12px;"><span style="background:rgba(90,45,12,0.12);color:#5a2d0c;font-size:10.5px;font-weight:800;padding:3px 11px;border-radius:99px;">${tanggalChip()}</span></div><div style="margin-bottom:10px;"><div style="font-weight:900;font-size:11.5px;color:#5a2d0c;margin:0 0 4px 4px;display:flex;align-items:center;gap:4px;"><span>M.A.Y</span>${VERIFIED_SVG}</div><div style="max-width:85%;background:#fff;border:1.5px solid #d6c7a1;border-radius:16px 16px 16px 4px;padding:10px 13px;"><div style="font-size:12.5px;line-height:1.5;color:#2d1606;">Halo Kak! 👋 Aku <b>M.A.Y</b>, asisten Keripik Crea'z. Pilih topik di Quick Chat atau langsung tulis pertanyaanmu di bawah ya!</div><div style="font-size:10px;color:#8c5228;text-align:right;margin-top:5px;">${waktuChat()}</div></div></div>${quickChatBoxHTML()}</div><div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fef7dc;border-top:1.5px solid #e0cfa8;"><input type="text" id="ch-problem-text" placeholder="Ketik pesan..." style="flex:1;padding:10px 14px;border:1.5px solid #5a2d0c;border-radius:99px;font-size:12.5px;background:#fff;color:#2d1606;font-family:inherit;"><button id="ch-submit-problem" style="width:38px;height:38px;border-radius:50%;background:#16a34a;color:#fff;border:1.5px solid #5a2d0c;font-size:15px;font-weight:900;cursor:pointer;flex-shrink:0;">➤</button></div></div>`;
-    document.getElementById("ch-x").onclick = () => wrap.remove(); document.getElementById("ch-back-home").onclick = bukaPusatBantuan;
+    document.getElementById("ch-x").onclick = () => tutupDenganLoadingSuperGM(wrap); document.getElementById("ch-back-home").onclick = bukaPusatBantuan;
     const qcTog = document.getElementById("ch-qc-toggle");
     if (qcTog) qcTog.onclick = () => { const b = document.getElementById("ch-qc-body"), a = document.getElementById("ch-qc-arrow"); const hide = b.style.display === "none"; b.style.display = hide ? "block" : "none"; a.innerText = hide ? "⌃" : "⌄"; };
     const mulaiDenganTeks = async (teks) => {
@@ -173,10 +201,14 @@ window.CREAZ_HELP = (function () {
     mulaiPantauStatusCall();
     }, 700);
   }
-  async function bukaPusatBantuan() {
+  async function bukaPusatBantuan(skipIntro) {
     injectStyle();
     const bModal = document.getElementById("brand-modal"); if (bModal) bModal.classList.remove("active");
     const ov = document.getElementById("overlay"); if (ov) ov.classList.remove("active");
+    if (!skipIntro) {
+      tampilLoadingSuperGM("Menghubungkan SuperG × M.A.Y...", 650, () => bukaPusatBantuan(true));
+      return;
+    }
     let wrap = document.getElementById("creaz-help-modal");
     if (!wrap) { wrap = document.createElement("div"); wrap.id = "creaz-help-modal"; wrap.className = "ch-overlay"; document.body.appendChild(wrap); }
 
@@ -193,7 +225,7 @@ window.CREAZ_HELP = (function () {
     const tombolRiwayat = myIds.length > 0 ? `<button id="ch-open-last" class="ch-btn dark" style="margin-bottom:8px;">💬 Lanjutkan Obrolan dengan M.A.Y (${myIds.length})</button>` : "";
     wrap.innerHTML = `<div class="ch-box"><div class="ch-top"><div style="display:flex;align-items:center;gap:8px;"><img src="logo.jpg" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #5a2d0c;object-fit:cover;"><span style="font-weight:900;font-size:15.5px;">Pusat Bantuan Crea'z</span></div><button class="ch-close" id="ch-x">✕</button></div><input type="text" id="ch-search-faq" placeholder="🔍 Cari jawaban atau petunjuk..." style="width:100%;padding:9px 12px;border:2px solid #5a2d0c;border-radius:99px;font-size:12.5px;box-sizing:border-box;margin-bottom:12px;font-family:inherit;"><div style="font-weight:900;font-size:12.5px;margin-bottom:8px;color:#8c5228;">📖 Petunjuk Penggunaan & FAQ</div><div id="ch-faq-list"></div><div style="border-top:2px dashed #5a2d0c;margin-top:12px;padding-top:12px;text-align:center;"><div style="font-size:11.5px;color:#8c5228;font-weight:700;margin-bottom:8px;">Butuh bantuan langsung dari M.A.Y &amp; Owner?</div>${tombolRiwayat}<button id="ch-go-report" class="ch-btn">💬 Chat M.A.Y Sekarang</button></div></div>`;
     const renderFaq = (filter = "") => { const q = filter.trim().toLowerCase(), listEl = document.getElementById("ch-faq-list"), cocok = FAQ_LIST.filter(item => !q || item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q)); listEl.innerHTML = cocok.length === 0 ? `<div style="font-size:12px;text-align:center;padding:10px;color:#8c5228;">Tidak ditemukan. Tekan tombol di bawah untuk langsung chat M.A.Y!</div>` : cocok.map(item => `<div class="ch-faq-item"><button type="button" class="ch-faq-q"><span>${item.q}</span><span>›</span></button><div class="ch-faq-a">${item.a}</div></div>`).join(""); listEl.querySelectorAll(".ch-faq-q").forEach(btn => { btn.onclick = () => btn.parentElement.classList.toggle("open"); }); };
-    renderFaq(); document.getElementById("ch-search-faq").oninput = e => renderFaq(e.target.value); document.getElementById("ch-x").onclick = () => wrap.remove(); document.getElementById("ch-go-report").onclick = bukaFormLapor;
+    renderFaq(); document.getElementById("ch-search-faq").oninput = e => renderFaq(e.target.value); document.getElementById("ch-x").onclick = () => tutupDenganLoadingSuperGM(wrap); document.getElementById("ch-go-report").onclick = bukaFormLapor;
     if (myIds.length > 0) document.getElementById("ch-open-last").onclick = () => bukaDetailTiket(myIds[0]);
   }
   return { bukaPusatBantuan, bukaDetailTiket };
