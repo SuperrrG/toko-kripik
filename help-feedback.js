@@ -112,10 +112,21 @@ window.CREAZ_HELP = (function () {
     if (!closed) {
       const kirimTeks = async (val, autoBalas = false) => {
         if (!val) return;
-        const tambahan = [{ sender: "user", text: val, time: waktuChat() }];
-        if (autoBalas) tambahan.push({ sender: "store", label: "M.A.Y", text: buatBalasanOtomatis(val), time: waktuChat() });
-        const baru = msgs.concat(tambahan).slice(-MAX_MSGS);
-        await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: baru, userTyping: 0, updatedAt: Date.now() }) });
+        const inpEl = document.getElementById("ch-reply-input"), btnEl = document.getElementById("ch-send-reply");
+        if (inpEl) { inpEl.value = ""; inpEl.disabled = true; }
+        if (btnEl) btnEl.disabled = true;
+        try {
+          const rLatest = await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json?t=${Date.now()}`, { cache: "no-store" });
+          const tkLatest = await rLatest.json();
+          const curMsgs = (tkLatest && tkLatest.messages) ? (Array.isArray(tkLatest.messages) ? tkLatest.messages : Object.values(tkLatest.messages)) : msgs;
+          const tambahan = [{ sender: "user", text: val, time: waktuChat() }];
+          if (autoBalas) tambahan.push({ sender: "store", label: "M.A.Y", text: buatBalasanOtomatis(val), time: waktuChat() });
+          const baru = curMsgs.concat(tambahan).slice(-MAX_MSGS);
+          await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: baru, userTyping: 0, updatedAt: Date.now() }) });
+        } finally {
+          if (inpEl) inpEl.disabled = false;
+          if (btnEl) btnEl.disabled = false;
+        }
         bukaDetailTiket(ticketId);
       };
       document.getElementById("ch-send-reply").onclick = () => kirimTeks(document.getElementById("ch-reply-input").value.trim(), false);
