@@ -219,6 +219,7 @@
       });
     };
 
+    if (window.CREAZ_CALL) window.CREAZ_CALL.pantauPanggilanMasukOwner();
     const { list: data, total: totalSemua, totalTerjual } = await ambilSemuaDataKunjungan();
     const now = new Date();
     const hariIniKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -266,13 +267,13 @@
             }).catch(() => {});
           };
         });
-        box.querySelectorAll(".owner-send-rep").forEach(b=>b.onclick=async()=>{const id=b.dataset.tk,txt=(document.getElementById("rep-"+id)?.value||"").trim();if(!txt)return;const cur=obj[id],old=Array.isArray(cur.messages)?cur.messages:Object.values(cur.messages||{}),d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${id}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:old.concat([{sender:"store",label:"Umpan Balik Crea'z",text:txt,time:tStr}]).slice(-30),status:"open",updatedAt:Date.now()})});muatUmpanBalikOwner(); if (window.CREAZ_CALL) window.CREAZ_CALL.pantauPanggilanMasukOwner();});box.querySelectorAll(".owner-done-tk").forEach(b=>b.onclick=async()=>{const d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:"resolved",resolvedAt:tStr,updatedAt:Date.now()})});muatUmpanBalikOwner(); if (window.CREAZ_CALL) window.CREAZ_CALL.pantauPanggilanMasukOwner();});box.querySelectorAll(".owner-del-tk").forEach(b=>b.onclick=async()=>{if(confirm("Hapus tiket ini?")){await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`,{method:"DELETE"});muatUmpanBalikOwner(); if (window.CREAZ_CALL) window.CREAZ_CALL.pantauPanggilanMasukOwner();}});;}catch(e){box.innerHTML="Gagal memuat laporan.";}}muatUmpanBalikOwner(); if (window.CREAZ_CALL) window.CREAZ_CALL.pantauPanggilanMasukOwner();
+        box.querySelectorAll(".owner-send-rep").forEach(b=>b.onclick=async()=>{const id=b.dataset.tk,txt=(document.getElementById("rep-"+id)?.value||"").trim();if(!txt)return;const cur=obj[id],old=Array.isArray(cur.messages)?cur.messages:Object.values(cur.messages||{}),d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${id}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:old.concat([{sender:"store",label:"Umpan Balik Crea'z",text:txt,time:tStr}]).slice(-30),status:"open",updatedAt:Date.now()})});muatUmpanBalikOwner();});box.querySelectorAll(".owner-done-tk").forEach(b=>b.onclick=async()=>{const d=new Date(),p=n=>String(n).padStart(2,"0"),tStr=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status:"resolved",resolvedAt:tStr,updatedAt:Date.now()})});muatUmpanBalikOwner();});box.querySelectorAll(".owner-del-tk").forEach(b=>b.onclick=async()=>{if(confirm("Hapus tiket ini?")){await fetch(`${fbUrl}/feedback_tickets/${b.dataset.tk}.json`,{method:"DELETE"});muatUmpanBalikOwner();}});;}catch(e){box.innerHTML="Gagal memuat laporan.";}}muatUmpanBalikOwner();
     if (window._ownerFbPoll) clearInterval(window._ownerFbPoll);
     window._ownerFbPoll = setInterval(() => {
       if (!document.getElementById("owner-feedback-list")) { clearInterval(window._ownerFbPoll); return; }
       const aktif = document.activeElement;
       if (aktif && aktif.id && aktif.id.startsWith("rep-")) return;
-      muatUmpanBalikOwner(); if (window.CREAZ_CALL) window.CREAZ_CALL.pantauPanggilanMasukOwner();
+      muatUmpanBalikOwner();
     }, 3000);
     document.getElementById("owner-clear-btn").onclick = () => {
       if (confirm("Hapus riwayat pengunjung lokal di perangkat ini?")) {

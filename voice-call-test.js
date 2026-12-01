@@ -183,7 +183,7 @@ window.CREAZ_CALL = (function () {
 
   function pantauPanggilanMasukOwner() {
     if (window._creazOwnerCallWatch) clearInterval(window._creazOwnerCallWatch);
-    window._creazOwnerCallWatch = setInterval(async () => {
+    const cekMasuk = async () => {
       if (pc || document.getElementById("creaz-call-box")) return;
       try {
         const res = await fetch(`${FB_URL}/live_call.json?t=${Date.now()}`, { cache: "no-store" });
@@ -197,7 +197,9 @@ window.CREAZ_CALL = (function () {
           document.getElementById("cc-accept").onclick = () => terimaPanggilanOwner(data);
         }
       } catch (e) {}
-    }, 2000);
+    };
+    cekMasuk();
+    window._creazOwnerCallWatch = setInterval(cekMasuk, 1500);
   }
 
   return { mulaiPanggilanPembeli, pantauPanggilanMasukOwner };
