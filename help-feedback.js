@@ -43,16 +43,38 @@ window.CREAZ_HELP = (function () {
     injectStyle();
     let wrap = document.getElementById("creaz-help-modal");
     if (!wrap) { wrap = document.createElement("div"); wrap.id = "creaz-help-modal"; wrap.className = "ch-overlay"; document.body.appendChild(wrap); }
-    wrap.innerHTML = `<div class="ch-box"><div class="ch-top"><button class="ch-back" id="ch-back-faq">←</button><div style="display:flex;align-items:center;gap:8px;"><img src="logo.jpg" style="width:26px;height:26px;border-radius:50%;border:1.5px solid #5a2d0c;object-fit:cover;"><span style="font-weight:900;font-size:14.5px;">Mulai Obrolan Bantuan</span></div><button class="ch-close" id="ch-x">✕</button></div><p style="font-size:12px;color:#8c5228;margin:0 0 10px;line-height:1.45;">Tulis pertanyaan atau kendalamu di bawah ini (tidak perlu isi nama). Sistem & Owner Crea'z akan langsung membalas di ruang obrolan:</p><textarea id="ch-problem-text" rows="4" placeholder="Contoh: Kak, cara pesan 10 bungkus talas balado gimana ya?" style="width:100%;padding:10px;border:2px solid #5a2d0c;border-radius:12px;font-size:13px;box-sizing:border-box;font-family:inherit;margin-bottom:12px;"></textarea><button id="ch-submit-problem" class="ch-btn">💬 Kirim & Buka Obrolan</button></div>`;
-    document.getElementById("ch-x").onclick = () => wrap.remove(); document.getElementById("ch-back-faq").onclick = bukaPusatBantuan;
-    document.getElementById("ch-submit-problem").onclick = async () => {
-      const teks = document.getElementById("ch-problem-text").value.trim(); if (!teks) return;
-      const btn = document.getElementById("ch-submit-problem"); btn.disabled = true; btn.innerText = "⏳ Membuka ruang obrolan...";
+    wrap.innerHTML = `<div class="ch-box" style="display:flex;flex-direction:column;padding:14px;">
+      <div class="ch-top" style="margin-bottom:8px;">
+        <button class="ch-back" id="ch-back-faq">←</button>
+        <div style="display:flex;align-items:center;gap:8px;"><img src="logo.jpg" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #5a2d0c;object-fit:cover;"><div><div style="font-weight:900;font-size:13.5px;line-height:1.1;">Obrolan Crea'z</div><div style="font-size:10px;color:#15803d;font-weight:800;">● Online • Siap Membantu</div></div></div>
+        <button class="ch-close" id="ch-x">✕</button>
+      </div>
+      <div style="background:#f5ebd1;border:1.5px solid #e0cfa8;border-radius:14px;padding:12px;min-height:220px;max-height:52vh;overflow-y:auto;">
+        <div style="display:flex;align-items:flex-end;gap:8px;">
+          <img src="logo.jpg" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid #5a2d0c;flex-shrink:0;">
+          <div style="max-width:82%;background:#fff;border:1.5px solid #5a2d0c;border-radius:16px 16px 16px 4px;padding:9px 12px;box-shadow:0 2px 0 rgba(90,45,12,.12);">
+            <div style="font-weight:900;font-size:11px;color:#b45309;margin-bottom:2px;">🍪 Keripik Crea'z</div>
+            <div style="font-size:12.5px;line-height:1.45;color:#2d1606;">Halo Kak! 👋 Ada kendala atau pertanyaan soal pesanan, diskon, maupun varian Keripik Crea'z? Langsung tulis pesanmu di bawah ya!</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;padding-top:8px;border-top:2px dashed #5a2d0c;margin-top:8px;">
+        <input type="text" id="ch-problem-text" placeholder="Ketik pesan ke Keripik Crea'z..." style="flex:1;padding:10px 14px;border:2px solid #5a2d0c;border-radius:99px;font-size:12.5px;background:#fff;color:#2d1606;font-family:inherit;">
+        <button id="ch-submit-problem" style="width:42px;height:42px;border-radius:50%;background:#16a34a;color:#fff;border:2px solid #5a2d0c;font-size:16px;font-weight:900;cursor:pointer;flex-shrink:0;">➤</button>
+      </div>
+    </div>`;
+    document.getElementById("ch-x").onclick = () => wrap.remove();
+    document.getElementById("ch-back-faq").onclick = bukaPusatBantuan;
+    const kirimAwal = async () => {
+      const inp = document.getElementById("ch-problem-text"), teks = inp.value.trim(); if (!teks) return;
+      const btn = document.getElementById("ch-submit-problem"); btn.disabled = true; inp.disabled = true;
       const ticketId = "tk_" + Date.now() + "_" + Math.floor(Math.random() * 999), nowStr = waktuChat();
       const tiketBaru = { id: ticketId, status: "open", createdAt: nowStr, updatedAt: Date.now(), messages: [{ sender: "user", text: teks, time: nowStr }, { sender: "store", label: "Keripik Crea'z", text: buatBalasanOtomatis(teks), time: nowStr }] };
       await fetch(`${FB_URL}/feedback_tickets/${ticketId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(tiketBaru) });
       saveMyId(ticketId); pangkasTiketLama(); bukaDetailTiket(ticketId);
     };
+    document.getElementById("ch-submit-problem").onclick = kirimAwal;
+    document.getElementById("ch-problem-text").onkeydown = e => { if (e.key === "Enter") kirimAwal(); };
   }
   function bukaPusatBantuan() {
     injectStyle();
