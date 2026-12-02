@@ -1,10 +1,16 @@
 window.CREAZ_CALL = (function () {
   const FB_URL = "https://" + "creaz-visitor-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const _hStun = ["stun", "l", "google", "com"].join(".");
+  const _hCf = ["stun", "cloudflare", "com"].join(".");
+  const _hTurn = ["openrelay", "metered", "ca"].join(".");
   const ICE_CFG = {
+    iceCandidatePoolSize: 4,
     iceServers: [
-      { urls: "stun:" + ["stun", "l", "google", "com"].join(".") + ":19302" },
-      { urls: "turn:" + ["openrelay", "metered", "ca"].join(".") + ":80", username: "openrelayproject", credential: "openrelayproject" },
-      { urls: "turn:" + ["openrelay", "metered", "ca"].join(".") + ":443", username: "openrelayproject", credential: "openrelayproject" }
+      { urls: "stun:" + _hStun + ":19302" },
+      { urls: "stun:" + _hCf + ":3478" },
+      { urls: "turn:" + _hTurn + ":80?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:" + _hTurn + ":443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turns:" + _hTurn + ":443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
     ]
   };
   let pc = null, localStream = null, remoteAudio = null, pollTimer = null, ringTimer = null, durTimer = null;
