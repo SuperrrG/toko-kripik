@@ -16,7 +16,6 @@ window.CREAZ_HELP = (function () {
       ov.style.cssText = "position:fixed;inset:0;background:rgba(45,22,6,.85);backdrop-filter:blur(6px);z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;";
       document.body.appendChild(ov);
     }
-    let sisaDetik = Math.max(1, Math.round(durasiMs / 1000));
     ov.innerHTML = `<div style="background:#fef7dc;border:3px solid #5a2d0c;border-radius:24px;box-shadow:0 10px 0 #5a2d0c;padding:24px 22px;text-align:center;max-width:320px;width:100%;">
       <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;">
         <div class="sgm-badge-sg"><span>⚡</span><span>SuperG</span></div>
@@ -24,7 +23,6 @@ window.CREAZ_HELP = (function () {
         <div class="sgm-badge-may"><span>M.A.Y</span>${VERIFIED_SVG}</div>
       </div>
       <div style="font-weight:900;font-size:13.5px;color:#5a2d0c;">${labelTeks}</div>
-      <div style="font-size:11.5px;color:#8c5228;font-weight:800;margin-top:4px;">Mohon tunggu <span id="sgm-cd-num">${sisaDetik}</span> detik...</div>
       <div style="width:100%;height:7px;background:#e6dec8;border-radius:99px;overflow:hidden;margin-top:12px;border:1px solid #5a2d0c;">
         <div id="sgm-prog-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#f4be2c,#16a34a);transition:width ${durasiMs}ms linear;"></div>
       </div>
@@ -33,13 +31,7 @@ window.CREAZ_HELP = (function () {
       const bar = document.getElementById("sgm-prog-bar");
       if (bar) bar.style.width = "100%";
     });
-    const cdInt = setInterval(() => {
-      sisaDetik--;
-      const el = document.getElementById("sgm-cd-num");
-      if (el && sisaDetik > 0) el.innerText = sisaDetik;
-    }, 1000);
     setTimeout(() => {
-      clearInterval(cdInt);
       if (ov) ov.remove();
       if (typeof selesaiCb === "function") selesaiCb();
     }, durasiMs);
