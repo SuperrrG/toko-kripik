@@ -45,10 +45,18 @@ window.CREAZ_CALL = (function () {
   function mulaiTimerDurasi() {
     if (durTimer) return;
     connectedAt = Date.now();
+    let beatCount = 0;
     durTimer = setInterval(() => {
-      const stEl = document.getElementById("cc-status");
       const sec = Math.max(1, Math.floor((Date.now() - connectedAt) / 1000));
-      if (stEl) stEl.innerText = `🟢 Tersambung • ${formatDurasi(sec)}`;
+      const label = `🟢 Tersambung • ${formatDurasi(sec)}`;
+      const stEl = document.getElementById("cc-status");
+      const miniSt = document.getElementById("cc-mini-status");
+      if (stEl) stEl.innerText = label;
+      if (miniSt) miniSt.innerText = label;
+      beatCount++;
+      if (isCallerRole && beatCount % 4 === 0) {
+        fetch(`${FB_URL}/live_call.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lastBeat: Date.now() }) }).catch(() => {});
+      }
     }, 1000);
   }
   function tutupUI() {
@@ -112,15 +120,52 @@ window.CREAZ_CALL = (function () {
     let box = document.getElementById("creaz-call-box");
     if (!box) {
       box = document.createElement("div"); box.id = "creaz-call-box";
-      box.style.cssText = "position:fixed;inset:0;background:rgba(45,22,6,0.86);backdrop-filter:blur(6px);z-index:9999999;display:flex;align-items:center;justify-content:center;padding:16px;";
       document.body.appendChild(box);
     }
+    const setModeMinimize = (isMini) => {
+      const fullCard = document.getElementById("cc-full-card");
+      const miniPill = document.getElementById("cc-mini-pill");
+      if (!fullCard || !miniPill) return;
+      if (isMini) {
+        box.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9999999;width:calc(100% - 24px);max-width:410px;";
+        fullCard.style.display = "none";
+        miniPill.style.display = "flex";
+      } else {
+        box.style.cssText = "position:fixed;inset:0;background:rgba(45,22,6,0.86);backdrop-filter:blur(6px);z-index:9999999;display:flex;align-items:center;justify-content:center;padding:16px;";
+        fullCard.style.display = "block";
+        miniPill.style.display = "none";
+      }
+    };
+    box.style.cssText = "position:fixed;inset:0;background:rgba(45,22,6,0.86);backdrop-filter:blur(6px);z-index:9999999;display:flex;align-items:center;justify-content:center;padding:16px;";
     const tombolHTML = modeIncoming
       ? `<div style="display:flex;gap:12px;justify-content:center;margin-top:18px;"><button id="cc-accept" style="background:#16a34a;color:#fff;border:2px solid #fef7dc;border-radius:99px;padding:12px 22px;font-weight:900;font-size:14px;cursor:pointer;">✅ Angkat</button><button id="cc-reject" style="background:#dc2626;color:#fff;border:2px solid #fef7dc;border-radius:99px;padding:12px 22px;font-weight:900;font-size:14px;cursor:pointer;">❌ Tolak</button></div>`
-      : `<div style="display:flex;gap:12px;justify-content:center;margin-top:18px;"><button id="cc-mute" style="background:#f4be2c;color:#5a2d0c;border:2px solid #fef7dc;border-radius:99px;padding:11px 18px;font-weight:900;font-size:13px;cursor:pointer;">🎙️ Mute</button><button id="cc-hangup" style="background:#dc2626;color:#fff;border:2px solid #fef7dc;border-radius:99px;padding:11px 22px;font-weight:900;font-size:13px;cursor:pointer;">📴 Tutup</button></div>`;
-    box.innerHTML = `<div style="width:100%;max-width:340px;background:#5a2d0c;color:#fef7dc;border:3px solid #f4be2c;border-radius:24px;padding:24px 18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.45);"><img src="logo.jpg" style="width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid #f4be2c;margin:0 auto 12px;display:block;"><div style="font-size:18px;font-weight:900;">${judul}</div><div id="cc-status" style="font-size:13px;color:#f4be2c;font-weight:800;margin-top:6px;">${statusTeks}</div>${tombolHTML}</div>`;
+      : `<div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap;"><button id="cc-mute" style="background:#f4be2c;color:#5a2d0c;border:2px solid #fef7dc;border-radius:99px;padding:10px 16px;font-weight:900;font-size:12.5px;cursor:pointer;">🎙️ Mute</button><button id="cc-min-btn" style="background:rgba(255,255,255,0.16);color:#fef7dc;border:2px solid #fef7dc;border-radius:99px;padding:10px 15px;font-weight:900;font-size:12.5px;cursor:pointer;">— Perkecil</button><button id="cc-hangup" style="background:#dc2626;color:#fff;border:2px solid #fef7dc;border-radius:99px;padding:10px 20px;font-weight:900;font-size:12.5px;cursor:pointer;">📴 Tutup</button></div>`;
+    box.innerHTML = `<div id="cc-full-card" style="position:relative;width:100%;max-width:340px;background:#5a2d0c;color:#fef7dc;border:3px solid #f4be2c;border-radius:24px;padding:24px 18px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.45);">
+        ${modeIncoming ? "" : `<button id="cc-min-top" title="Perkecil Layar Panggilan" style="position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.15);color:#fef7dc;border:1.5px solid #f4be2c;font-weight:900;cursor:pointer;">—</button>`}
+        <img src="logo.jpg" style="width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid #f4be2c;margin:0 auto 12px;display:block;">
+        <div style="font-size:18px;font-weight:900;">${judul}</div>
+        <div id="cc-status" style="font-size:13px;color:#f4be2c;font-weight:800;margin-top:6px;">${statusTeks}</div>
+        ${tombolHTML}
+      </div>
+      <div id="cc-mini-pill" style="display:none;align-items:center;justify-content:space-between;gap:8px;width:100%;background:#5a2d0c;color:#fef7dc;border:2px solid #f4be2c;border-radius:99px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,0.45);">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <img src="logo.jpg" style="width:30px;height:30px;border-radius:50%;border:1.5px solid #f4be2c;object-fit:cover;flex-shrink:0;">
+          <div style="min-width:0;">
+            <div style="font-weight:900;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${judul}</div>
+            <div id="cc-mini-status" style="font-size:10.5px;color:#86efac;font-weight:800;">${statusTeks}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button id="cc-expand-btn" title="Perbesar" style="width:30px;height:30px;border-radius:50%;background:#f4be2c;color:#5a2d0c;border:none;font-weight:900;font-size:13px;cursor:pointer;">⤢</button>
+          <button id="cc-mini-hangup" title="Tutup Telepon" style="width:30px;height:30px;border-radius:50%;background:#dc2626;color:#fff;border:none;font-weight:900;font-size:12px;cursor:pointer;">📴</button>
+        </div>
+      </div>`;
     const btnHang = document.getElementById("cc-hangup"); if (btnHang) btnHang.onclick = akhiriPanggilan;
+    const btnMiniHang = document.getElementById("cc-mini-hangup"); if (btnMiniHang) btnMiniHang.onclick = akhiriPanggilan;
     const btnRej = document.getElementById("cc-reject"); if (btnRej) btnRej.onclick = akhiriPanggilan;
+    const btnMinTop = document.getElementById("cc-min-top"); if (btnMinTop) btnMinTop.onclick = () => setModeMinimize(true);
+    const btnMin = document.getElementById("cc-min-btn"); if (btnMin) btnMin.onclick = () => setModeMinimize(true);
+    const btnExp = document.getElementById("cc-expand-btn"); if (btnExp) btnExp.onclick = () => setModeMinimize(false);
     const btnMute = document.getElementById("cc-mute");
     if (btnMute) btnMute.onclick = () => { if (!localStream) return; isMuted = !isMuted; localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; }); btnMute.innerText = isMuted ? "🔇 Unmute" : "🎙️ Mute"; };
   }
@@ -139,6 +184,21 @@ window.CREAZ_CALL = (function () {
     };
   }
   async function mulaiPanggilanPembeli(ticketId) {
+    try {
+      const cekSibuk = await fetch(`${FB_URL}/live_call.json?t=${Date.now()}`, { cache: "no-store" });
+      const callAktif = await cekSibuk.json();
+      if (callAktif && typeof callAktif === "object") {
+        const umurRinging = Date.now() - (Number(callAktif.createdAt) || 0);
+        const umurBeat = Date.now() - (Number(callAktif.lastBeat) || Number(callAktif.createdAt) || 0);
+        const sedangSibuk = (callAktif.status === "connected" && umurBeat < 12000) || ((callAktif.status === "ringing" || callAktif.status === "delivered_ringing") && umurRinging < 45000);
+        if (sedangSibuk) {
+          const msgSibuk = "📵 M.A.Y sedang dalam panggilan lainnya (Sibuk). Silakan coba beberapa saat lagi.";
+          if (typeof window.creazAlert === "function") window.creazAlert(msgSibuk, "Saluran Sedang Sibuk", "📵");
+          else alert(msgSibuk);
+          return;
+        }
+      }
+    } catch (e) {}
     try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); }
     catch (e) { alert("Izin mikrofon ditolak atau sedang dipakai aplikasi lain."); return; }
     isCallerRole = true; connectedAt = 0;
@@ -191,7 +251,7 @@ window.CREAZ_CALL = (function () {
     const answer = await pc.createAnswer();
     await fetch(`${FB_URL}/live_call.json`, {
       method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "connected", answer: { type: answer.type, sdp: answer.sdp } })
+      body: JSON.stringify({ status: "connected", lastBeat: Date.now(), answer: { type: answer.type, sdp: answer.sdp } })
     });
     await pc.setLocalDescription(answer);
     mulaiTimerDurasi();
